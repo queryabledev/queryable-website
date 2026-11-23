@@ -9,6 +9,7 @@ Current supported examples:
 
 ## Primary documentation
 
+- [Full agent-oriented reference](https://queryable.dev/llms-full.txt): Complete installation, annotations, subpackage and QEEX reference in one plain-text document.
 - [Getting Started](https://queryable.dev/docs/getting-started.html): Create and configure a Quarkus project with Queryable from scratch.
 - [Documentation](https://queryable.dev/docs/): Installation, source generation, configuration, and annotation reference.
 - [QEEX reference](https://queryable.dev/docs/#qeex): Optional REST error catalogs, generation commands, configuration and current limitations.
