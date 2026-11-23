@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Quarkus Queryable Documentation</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="Installation, filters, lifecycle callbacks and security for the Quarkus Queryable extension" />
+    <link rel="canonical" href="/docs/quarkus-queryable.html" />
+    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/10.3.1/styles/default.min.css" />
+    <link rel="shortcut icon" type="image/png" href="/assets/images/favicon.ico" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous" />
+    <link rel="stylesheet" href="/assets/css/main.css" />
+  </head>
+  <body>
+    <div class="container-fluid global-container">
+      <header class="header masthead mb-auto">
+        <div class="container">
+          <nav class="navbar navbar-dark navbar-expand-lg" aria-label="Main navigation">
+            <a class="navbar-brand brand mutiny" href="/index.html">
+              <img src="/assets/images/logo.svg" alt="Queryable" />
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#toggler" aria-controls="toggler" aria-expanded="false" aria-label="Toggle navigation">
+              <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="toggler">
+              <ul class="navbar-nav ml-auto mr-0 mt-2 mt-lg-0">
+                <li class="nav-item"><a class="nav-link" href="/index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/docs/getting-started.html">Getting Started</a></li>
+                <li class="nav-item"><a class="nav-link" href="/docs/">Documentation</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/quarkus-extension.html">Quarkus Extension</a></li>
+                <li class="nav-item"><a class="nav-link" href="https://github.com/queryabledev/queryable">GitHub</a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      <main class="extension-page">
+        <section class="hero extension-hero">
+          <div class="hero-main container">
+            <div class="row align-items-center">
+              <div class="col-lg-8">
+                <div class="hero-slogan">
+                  <h1>Quarkus Queryable documentation</h1>
+                  <p class="hero-description">
+                    Install the extension, build expressive collection queries, and
+                    customize your REST API with filters and lifecycle callbacks.
+                  </p>
+                </div>
+                <div class="hero-buttons">
+                  <a href="https://github.com/queryabledev/quarkus-queryable-tutorial" class="btn btn-rounded button button-dark">Explore the tutorial project</a>
+                </div>
+              </div>
+              <div class="col-lg-4 mt-5 mt-lg-0">
+                <div class="extension-summary">
+                  <strong>For the Quarkus extension</strong>
+                  <p>
+                    This guide describes version 4.0.1 of the extension, not the
+                    Queryable Maven plugin used by the original documentation.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="extension-section">
+          <div class="container extension-reading">
+            <p class="extension-lead">
+              Queryable adds collection filters to Hibernate ORM REST Data with Panache.
+              Quarkus generates the integration at build time; standard CRUD, count,
+              OpenAPI and transactions remain owned by REST Data Panache.
+            </p>
+            <nav aria-label="On this page">
+              <h2>On this page</h2>
+              <div class="row">
+                <div class="col-md-6">
+                  <ul class="extension-links">
+                    <li><a href="#installation">Installation and first entity</a></li>
+                    <li><a href="#filters">Built-in query filters</a></li>
+                    <li><a href="#custom-filters">Custom filters</a></li>
+                    <li><a href="#hibernate-filters">Hibernate filters and SQL subqueries</a></li>
+                  </ul>
+                </div>
+                <div class="col-md-6">
+                  <ul class="extension-links">
+                    <li><a href="#lifecycle">REST lifecycle and validation</a></li>
+                    <li><a href="#security">Security</a></li>
+                    <li><a href="#testing">Testing real applications</a></li>
+                    <li><a href="#resources">Tutorial and source documentation</a></li>
+                  </ul>
+                </div>
+              </div>
+            </nav>
+
+            <h2 id="installation">Installation and first entity</h2>
+            <p>Add the extension to your application:</p>
+            <pre><code class="hljs xml">&lt;dependency&gt;
+    &lt;groupId&gt;dev.queryable&lt;/groupId&gt;
+    &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
+    &lt;version&gt;4.0.1&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+            <p>
+              Applications must also select a JDBC driver and JSON provider, for
+              example <code>quarkus-jdbc-postgresql</code> and
+              <code>quarkus-rest-jackson</code>.
+            </p>
+            <pre><code class="hljs java">@Entity
+@QRs("/api/developers")
+@QOrderBy("surname asc")
+public class Developer extends PanacheEntityBase {
+    @UuidGenerator
+    @Id
+    @QList
+    public String uuid;
+
+    @QLike
+    public String name;
+
+    @QLike
+    public String surname;
+
+    @QList
+    public String team_uuid;
+
+    @QLogicalDelete
+    public boolean active = true;
+}</code></pre>
+            <p>
+              REST Data Panache provides <code>POST</code>, <code>GET /{id}</code>,
+              <code>PUT /{id}</code>, <code>DELETE /{id}</code> and
+              <code>GET /count</code>. Queryable replaces the collection
+              <code>GET</code> to support the query parameters below:
+            </p>
+            <pre><code class="hljs">GET /api/developers?like.surname=pi
+GET /api/developers?obj.team_uuid=&lt;uuid&gt;
+GET /api/developers?obj.active=false</code></pre>
+
+            <h2 id="filters">Built-in query filters</h2>
+            <p>
+              Queryable annotations are read by Jandex during Quarkus augmentation
+              and produce Criteria API predicates at runtime.
+            </p>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th scope="col">Annotation</th><th scope="col">Default parameter</th><th scope="col">Behavior</th></tr></thead>
+                <tbody>
+                  <tr><td><code>@Q</code></td><td><code>obj.&lt;field&gt;</code></td><td>Equality; <code>from.&lt;field&gt;</code> and <code>to.&lt;field&gt;</code> ranges for comparable values.</td></tr>
+                  <tr><td><code>@QLike</code></td><td><code>like.&lt;field&gt;</code></td><td>Case-insensitive substring.</td></tr>
+                  <tr><td><code>@QList</code></td><td><code>obj.&lt;field&gt;</code></td><td>Comma-separated <code>IN</code>.</td></tr>
+                  <tr><td><code>@QLikeList</code></td><td><code>like.&lt;field&gt;</code></td><td>OR of comma-separated substring predicates.</td></tr>
+                  <tr><td><code>@QNil</code></td><td><code>nil.&lt;field&gt;</code></td><td><code>IS NOT NULL</code>, preserving Queryable legacy semantics.</td></tr>
+                  <tr><td><code>@QNotNil</code></td><td><code>notNil.&lt;field&gt;</code></td><td><code>IS NULL</code>, preserving Queryable legacy semantics.</td></tr>
+                  <tr><td><code>@QLogicalDelete</code></td><td><code>obj.&lt;field&gt;</code></td><td>Defaults to the true/active value.</td></tr>
+                  <tr><td><code>@QOrderBy</code></td><td>Entity annotation</td><td>Default ordering.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="warning extension-callout">
+              <strong>Known limitation</strong>
+              The <code>options</code> attribute and <code>QOption</code> values
+              are not applied by this extension. Do not rely on
+              <code>EXECUTE_ALWAYS</code> or <code>WITHOUT_PARAMETERS</code>.
+            </div>
+
+            <h2 id="custom-filters">Custom filters</h2>
+            <p>
+              Place custom filters in <code>service.filters</code> and implement
+              <code>QueryableFilter&lt;T&gt;</code>:
+            </p>
+            <pre><code class="hljs java">@ApplicationScoped
+public class DeveloperFilter implements QueryableFilter&lt;Developer&gt; {
+    @Override
+    public void contribute(QueryableFilterContext&lt;Developer&gt; context) {
+        String team = context.param("team.code");
+        if (team != null) {
+            context.add(context.criteriaBuilder().equal(
+                context.root().get("team").get("code"), team));
+        }
+    }
+}</code></pre>
+            <p>
+              The context provides a <code>CriteriaBuilder</code>, entity root and
+              query parameters. The entity type is inferred from the generic type,
+              including through generic superclasses. Existing
+              <code>entityType()</code> overrides remain supported.
+            </p>
+
+            <h2 id="hibernate-filters">Hibernate filters and SQL subqueries</h2>
+            <p>
+              Use <code>@QFilter</code> to connect a REST query parameter to an
+              existing Hibernate <code>@FilterDef</code> and <code>@Filter</code>.
+              Hibernate owns the SQL condition and alias handling; Queryable does not
+              generate or modify those annotations.
+            </p>
+            <pre><code class="hljs java">@Entity
+@Table(name = "contracts")
+@QRs("/contracts")
+@FilterDef(name = "Contract.obj.coordinator_id",
+    parameters = @ParamDef(name = "coordinator_id", type = BigDecimal.class))
+@Filter(name = "Contract.obj.coordinator_id",
+    condition = "exists (select 1 from contract_coordinators coordinator " +
+        "where coordinator.contract_uuid = {contract}.uuid " +
+        "and coordinator.coordinator_id = :coordinator_id and coordinator.active = 1)",
+    deduceAliasInjectionPoints = false,
+    aliases = @SqlFragmentAlias(alias = "contract", table = "contracts"))
+@QFilter(name = "Contract.obj.coordinator_id",
+    queryParam = "obj.coordinator_id",
+    filterParam = "coordinator_id")
+public class Contract extends PanacheEntityBase {
+    // Entity fields and identifier
+}</code></pre>
+            <p>
+              <code>GET /contracts?obj.coordinator_id=123</code> activates the
+              filter for the collection endpoint. The type comes from Hibernate's
+              definition, so this value is converted to <code>BigDecimal</code>.
+              Invalid values return HTTP 400. Without the parameter, Queryable does
+              not activate the filter.
+            </p>
+            <p>
+              <code>@QFilter</code> is repeatable: use one annotation per parameter
+              with the same filter name. When any parameter is supplied, all
+              parameters without Hibernate resolvers are required; missing values
+              return HTTP 400. Queryable does not overwrite or disable a filter
+              already enabled on the same Hibernate session; a request trying to
+              activate it fails instead.
+            </p>
+            <p>
+              The filter is applied independently to the collection query and its
+              <code>listSize</code> count, and disabled on success or failure. It
+              does not apply to the separate REST Data Panache <code>/count</code>
+              endpoint or other CRUD operations. Filter conditions are
+              application-defined SQL: bind values with named parameters and do not
+              treat an optional query filter as authorization.
+            </p>
+
+            <h2 id="lifecycle">REST lifecycle and validation</h2>
+            <p>
+              Place lifecycle behavior in <code>service.rs</code> and implement
+              <code>QueryableRsListener&lt;T&gt;</code>.
+            </p>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th scope="col">Phase</th><th scope="col">Callbacks</th></tr></thead>
+                <tbody>
+                  <tr><td>Fetch</td><td><code>@PreFetch</code>, <code>@PostFetch</code></td></tr>
+                  <tr><td>List</td><td><code>@PreList</code>, <code>@PostList</code></td></tr>
+                  <tr><td>Create</td><td><code>@PrePersist</code>, <code>@PostPersist</code></td></tr>
+                  <tr><td>Update</td><td><code>@PreUpdate</code>, <code>@PostUpdate</code></td></tr>
+                  <tr><td>Delete</td><td><code>@PreDelete</code>, <code>@PostDelete</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              A callback can take no argument, the entity, its identifier,
+              <code>List&lt;T&gt;</code> for <code>@PostList</code>, or a
+              <code>QueryableEvent&lt;T&gt;</code>. The listener's entity type is
+              inferred from the generic type, including through generic
+              superclasses; existing <code>entityType()</code> overrides remain supported.
+            </p>
+            <h3>Audit fields</h3>
+            <pre><code class="hljs java">@ApplicationScoped
+public class DeveloperRsListener implements QueryableRsListener&lt;Developer&gt; {
+    @Inject
+    SecurityIdentity identity;
+
+    @PrePersist
+    void beforeCreate(Developer developer) {
+        developer.creationDate = LocalDateTime.now();
+        developer.creationUser = identity.getPrincipal().getName();
+    }
+
+    @PreUpdate
+    void beforeUpdate(Developer developer) {
+        Developer persisted = Developer.findById(developer.uuid);
+        developer.creationDate = persisted.creationDate;
+        developer.creationUser = persisted.creationUser;
+        developer.updateDate = LocalDateTime.now();
+        developer.updateUser = identity.getPrincipal().getName();
+    }
+}</code></pre>
+            <h3>Validate before create or update</h3>
+            <p>
+              Use the Queryable listener annotations, not JPA annotations with the
+              same names. Throw a Jakarta REST exception to reject invalid input
+              before the entity is saved:
+            </p>
+            <pre><code class="hljs java">import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.BadRequestException;
+import io.quarkiverse.queryable.runtime.PrePersist;
+import io.quarkiverse.queryable.runtime.PreUpdate;
+import io.quarkiverse.queryable.runtime.QueryableRsListener;
+
+@ApplicationScoped
+public class CustomerRsListener implements QueryableRsListener&lt;Customer&gt; {
+    @PrePersist
+    @PreUpdate
+    void validate(Customer customer) {
+        if (customer.name == null || customer.name.isBlank()) {
+            throw new BadRequestException("name is required");
+        }
+    }
+}</code></pre>
+            <p>
+              An invalid <code>POST</code> or <code>PUT</code> returns HTTP 400
+              and the entity write is not performed. The REST framework controls
+              the response body; use a Jakarta REST <code>ExceptionMapper</code>
+              for a custom format. Unmapped runtime exceptions are server errors.
+            </p>
+            <p>
+              Pre-callbacks can reject or mutate the entity before persistence.
+              Post-callbacks for writes run after commit via JTA synchronizations;
+              their exceptions are logged and cannot roll back an already committed
+              transaction.
+            </p>
+
+            <h2 id="security">Security</h2>
+            <p>
+              Queryable does not introduce a separate authorization system. Use
+              Quarkus HTTP policies for both CRUD endpoints and the collection endpoint:
+            </p>
+            <pre><code class="hljs properties">quarkus.http.auth.permission.developers.paths=/api/developers/*
+quarkus.http.auth.permission.developers.policy=authenticated
+quarkus.http.auth.permission.developers-list.paths=/api/developers
+quarkus.http.auth.permission.developers-list.policy=authenticated</code></pre>
+            <p>
+              Lifecycle listeners can inject <code>SecurityIdentity</code> for audit
+              fields. Keep creation fields server-owned by restoring them in
+              <code>@PreUpdate</code>. For role-specific access, use Quarkus
+              permission policies, OIDC/JWT or your application's security extension.
+            </p>
+
+            <h2 id="testing">Testing real applications</h2>
+            <p>
+              The repository includes an integration application exercising REST,
+              filters, CDI hooks, OpenAPI, security and post-commit behavior:
+            </p>
+            <pre><code class="hljs bash">mvn clean install</code></pre>
+            <p>
+              A standalone consumer test, outside the Maven reactor, uses the
+              installed extension like an external Quarkus application:
+            </p>
+            <pre><code class="hljs bash">mvn install -DskipTests
+mvn -f consumer-tests/pom.xml test</code></pre>
+            <p>Before a release, validate the pilot matrix:</p>
+            <ul>
+              <li>PostgreSQL CRUD service and an entity with a custom <code>QueryableFilter</code>;</li>
+              <li>service using OIDC/JWT and <code>SecurityIdentity</code>;</li>
+              <li>service overriding list/query behavior;</li>
+              <li>existing Queryable 3 project migrated incrementally;</li>
+              <li>JVM build, dev mode and native build.</li>
+            </ul>
+            <p>
+              CI parameterizes the Quarkus version. The source testing guide also
+              describes the intended supported-version matrix and future Ecosystem CI.
+            </p>
+
+            <h2 id="resources">Tutorial and source documentation</h2>
+            <p>
+              Explore the <a href="https://github.com/queryabledev/quarkus-queryable-tutorial">Quarkus Queryable tutorial project</a>
+              for an example application, or consult the
+              <a href="https://github.com/queryabledev/quarkus-queryable/tree/main/docs/modules/ROOT/pages">source documentation</a>
+              for the latest extension reference.
+            </p>
+            <p><a href="/quarkus-extension.html">Back to the Quarkus extension overview</a></p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="container">
+          <div class="row">
+            <div class="col-lg-9 sep-right">
+              <p>Queryable is open source under the <a href="https://github.com/queryabledev/queryable/blob/main/LICENSE">Apache Software License 2.0</a>.</p>
+            </div>
+          </div>
+        </div>
+        <script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/10.3.1/highlight.min.js"></script>
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ho+j7jyWK8fNQe+A12Hb8AhRq26LrZ/JpcUGGOn+Y7RsweNrtN/tE3MoK7ZeZDyx" crossorigin="anonymous"></script>
+        <script src="/assets/js/hl.js"></script>
+      </footer>
+    </div>
+  </body>
+</html>
