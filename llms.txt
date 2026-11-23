@@ -3,7 +3,7 @@
 > Queryable is a Maven plugin that generates Hibernate filters and JAX-RS controller code for Quarkus applications using Hibernate Panache.
 
 Current supported examples:
-- Queryable: 3.0.13
+- Queryable: 3.0.14
 - Quarkus: 3.39.5
 - Java: 21
 
@@ -19,6 +19,9 @@ Current supported examples:
 - [Source repository](https://github.com/n-essio/queryable): Plugin implementation and templates.
 
 ## Essential commands
+
+@QList supports String, Integer, Long, BigInteger and BigDecimal fields in V3 and V4.
+Comma-separated query values are converted to the matching Java type.
 
 Initialize Queryable in a consuming project:
 
