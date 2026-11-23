@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Queryable Quarkus Extension</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta
+      name="description"
+      content="Queryable 4 Quarkus extension for annotation-driven filtering with Hibernate ORM REST Data Panache"
+    />
+    <link rel="canonical" href="/quarkus-extension.html" />
+    <link
+      rel="stylesheet"
+      href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/10.3.1/styles/default.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.4.1/components/icon.min.css"
+      integrity="sha512-8Tb+T7SKUFQWOPIQCaLDWWe1K/SY8hvHl7brOH8Nz5z1VT8fnf8B+9neoUzmFY3OzkWMMs3OjrwZALgB1oXFBg=="
+      crossorigin="anonymous"
+    />
+    <link rel="shortcut icon" type="image/png" href="/assets/images/favicon.ico" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
+      integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="/assets/css/main.css" />
+    <link
+      rel="stylesheet"
+      href="https://maxst.icons8.com/vue-static/landings/line-awesome/font-awesome-line-awesome/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css"
+    />
+  </head>
+  <body>
+    <div class="container-fluid global-container">
+      <header class="header masthead mb-auto">
+        <div class="container">
+          <nav class="navbar navbar-dark navbar-expand-lg">
+            <a class="navbar-brand brand mutiny" href="/index.html">
+              <img src="/assets/images/logo.svg" alt="Queryable" />
+            </a>
+            <button
+              class="navbar-toggler"
+              type="button"
+              data-toggle="collapse"
+              data-target="#toggler"
+              aria-controls="toggler"
+              aria-expanded="false"
+              aria-label="Toggle navigation"
+            >
+              <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="toggler">
+              <ul class="navbar-nav ml-auto mr-0 mt-2 mt-lg-0">
+                <li class="nav-item"><a class="nav-link" href="/index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/docs/getting-started.html">Getting Started</a></li>
+                <li class="nav-item"><a class="nav-link" href="/docs/">Documentation</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/quarkus-extension.html">Quarkus Extension</a></li>
+                <li class="nav-item"><a class="nav-link" href="https://github.com/queryabledev/queryable">GitHub</a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      <main class="extension-page">
+        <section class="hero extension-hero">
+          <div class="hero-main container">
+            <div class="row align-items-center">
+              <div class="col-lg-8">
+                <div class="hero-slogan">
+                  <h1>Quarkus Queryable</h1>
+                  <p class="hero-description">
+                    A Quarkus extension for annotation-driven collection filtering with
+                    Hibernate ORM REST Data Panache.
+                  </p>
+                </div>
+                <p class="extension-status">
+                  <span class="extension-status-dot" aria-hidden="true"></span>
+                  Preview · currently in testing
+                </p>
+                <div class="hero-buttons">
+                  <a
+                    href="https://github.com/queryabledev/quarkus-queryable"
+                    class="btn btn-rounded button button-dark"
+                  >Open extension repository</a>
+                  <a
+                    href="https://github.com/quarkusio/quarkus/issues/new?assignees=&amp;labels=kind%2Fextension-proposal&amp;template=extension_proposal.yml"
+                    class="extension-link"
+                  >Quarkus extension proposal</a>
+                </div>
+              </div>
+              <div class="col-lg-4 mt-5 mt-lg-0">
+                <div class="extension-summary">
+                  <strong>Queryable 4 changes the generation model</strong>
+                  <p>
+                    Quarkus performs augmentation and bytecode generation at build time.
+                    Applications keep their entities and extension points, not generated
+                    REST source files.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="extension-section">
+          <div class="container extension-reading">
+            <p class="extension-lead">
+              Standard CRUD, count, OpenAPI and transaction handling are generated by
+              <code>quarkus-hibernate-orm-rest-data-panache</code>. Queryable contributes
+              the collection <code>GET</code> endpoint and its richer query language.
+            </p>
+
+            <div class="warning extension-callout">
+              <strong>Testing phase</strong>
+              The extension is a working preview and is being prepared for Quarkiverse
+              onboarding. It has integration and standalone-consumer tests, but it should
+              not yet be considered a production-stable release.
+            </div>
+
+            <h2>Install</h2>
+            <pre><code class="hljs xml">&lt;dependency&gt;
+    &lt;groupId&gt;io.quarkiverse.queryable&lt;/groupId&gt;
+    &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
+    &lt;version&gt;4.0.0-SNAPSHOT&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+            <p>Applications also select their JDBC driver and JSON extension:</p>
+            <pre><code class="hljs xml">&lt;dependency&gt;
+    &lt;groupId&gt;io.quarkus&lt;/groupId&gt;
+    &lt;artifactId&gt;quarkus-jdbc-postgresql&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;io.quarkus&lt;/groupId&gt;
+    &lt;artifactId&gt;quarkus-rest-jackson&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+
+            <h2>Minimal example</h2>
+            <pre><code class="hljs java">@Entity
+@QRs("/api/developers")
+@QOrderBy("surname asc")
+public class Developer extends PanacheEntityBase {
+
+    @UuidGenerator
+    @Id
+    @QList
+    public String uuid;
+
+    @QLike
+    public String name;
+
+    @QLike
+    public String surname;
+
+    @QList
+    public String team_uuid;
+
+    @QLogicalDelete
+    public boolean active = true;
+}</code></pre>
+
+            <h2>Generated API</h2>
+            <div class="extension-endpoints" aria-label="Generated endpoints">
+              <code>POST /api/developers</code>
+              <code>GET /api/developers/{id}</code>
+              <code>PUT /api/developers/{id}</code>
+              <code>DELETE /api/developers/{id}</code>
+              <code>GET /api/developers/count</code>
+              <code>GET /api/developers?like.surname=pi</code>
+              <code>GET /api/developers?obj.team_uuid=&lt;uuid&gt;</code>
+            </div>
+          </div>
+        </section>
+
+        <section class="extension-section extension-section-muted">
+          <div class="container extension-reading">
+            <h2>Extension points</h2>
+            <p>Place custom filters in <code>service.filters</code>:</p>
+            <pre><code class="hljs java">@ApplicationScoped
+public class DeveloperFilter implements QueryableFilter&lt;Developer&gt; {
+
+    @Override
+    public Class&lt;Developer&gt; entityType() {
+        return Developer.class;
+    }
+
+    @Override
+    public void contribute(QueryableFilterContext&lt;Developer&gt; context) {
+        // add Criteria API predicates
+    }
+}</code></pre>
+
+            <p>Place REST lifecycle callbacks in <code>service.rs</code>:</p>
+            <pre><code class="hljs java">@PrePersist
+void audit(Developer developer) {
+    developer.creationDate = LocalDateTime.now();
+    developer.creationUser = identity.getPrincipal().getName();
+}
+
+@PostUpdate
+void notify(Developer developer) {
+    // external side effect, executed after commit
+}</code></pre>
+
+            <p>
+              Callbacks support fetch, list, persist, update and delete. Post-write
+              callbacks are registered as JTA synchronizations and run after a successful
+              commit.
+            </p>
+
+            <h2>Security</h2>
+            <p>Security remains standard Quarkus configuration:</p>
+            <pre><code class="hljs properties">quarkus.http.auth.permission.developers.paths=/api/developers/*
+quarkus.http.auth.permission.developers.policy=authenticated
+quarkus.http.auth.permission.developers-list.paths=/api/developers
+quarkus.http.auth.permission.developers-list.policy=authenticated</code></pre>
+          </div>
+        </section>
+
+        <section class="extension-section">
+          <div class="container extension-reading">
+            <h2>Documentation</h2>
+            <div class="row">
+              <div class="col-md-6">
+                <ul class="extension-links">
+                  <li><a href="https://github.com/queryabledev/quarkus-queryable#readme">Getting started</a></li>
+                  <li><a href="https://github.com/queryabledev/quarkus-queryable/blob/main/docs/modules/ROOT/pages/filters.adoc">Filters</a></li>
+                  <li><a href="https://github.com/queryabledev/quarkus-queryable/blob/main/docs/modules/ROOT/pages/lifecycle.adoc">REST lifecycle</a></li>
+                </ul>
+              </div>
+              <div class="col-md-6">
+                <ul class="extension-links">
+                  <li><a href="https://github.com/queryabledev/quarkus-queryable/blob/main/docs/modules/ROOT/pages/security.adoc">Security</a></li>
+                  <li><a href="https://github.com/queryabledev/quarkus-queryable/blob/main/docs/modules/ROOT/pages/testing.adoc">Testing real applications</a></li>
+                  <li><a href="https://github.com/queryabledev/quarkus-queryable">Source repository</a></li>
+                </ul>
+              </div>
+            </div>
+
+            <h2>Build and test</h2>
+            <pre><code class="hljs bash">mvn clean install</code></pre>
+            <p>
+              The reactor contains a complete Quarkus integration application. A
+              standalone consumer test simulates a separate real application:
+            </p>
+            <pre><code class="hljs bash">mvn install -DskipTests
+mvn -f consumer-tests/pom.xml test</code></pre>
+
+            <h2>Quarkus extension design</h2>
+            <p>The implementation follows the main Quarkus extension principles:</p>
+            <ul class="extension-checks">
+              <li>runtime and deployment artifacts are separate;</li>
+              <li>application metadata is processed with Jandex during augmentation;</li>
+              <li>resources are generated with Gizmo;</li>
+              <li>runtime behavior is exposed through CDI extension points;</li>
+              <li>native reflection requirements are registered at build time;</li>
+              <li>security remains owned by Quarkus configuration;</li>
+              <li>tests consume the extension through normal Quarkus augmentation.</li>
+            </ul>
+            <p>
+              Remaining Quarkiverse onboarding work includes the extension proposal,
+              Ecosystem CI registration and registration in the Quarkiverse Antora
+              playbook.
+            </p>
+
+            <div class="extension-cta">
+              <div>
+                <h3>Queryable 4 is evolving in the open.</h3>
+                <p>Follow the implementation, run the consumer test, and report enterprise migration scenarios.</p>
+              </div>
+              <a href="https://github.com/queryabledev/quarkus-queryable/issues" class="btn btn-rounded button button-dark">
+                Open an issue
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="container">
+          <div class="row">
+            <div class="col-lg-9 sep-right">
+              <p>
+                Queryable is open source under the
+                <a href="https://github.com/queryabledev/queryable/blob/main/LICENSE">
+                  Apache Software License 2.0
+                </a>.
+              </p>
+            </div>
+          </div>
+        </div>
+        <script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/10.3.1/highlight.min.js"></script>
+        <script
+          src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+          integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+          crossorigin="anonymous"
+        ></script>
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-ho+j7jyWK8fNQe+A12Hb8AhRq26LrZ/JpcUGGOn+Y7RsweNrtN/tE3MoK7ZeZDyx"
+          crossorigin="anonymous"
+        ></script>
+        <script src="/assets/js/hl.js" type="text/javascript"></script>
+      </footer>
+    </div>
+  </body>
+</html>

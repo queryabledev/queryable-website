@@ -910,3 +910,211 @@ table td {
   vertical-align: middle;
   padding: 0.625rem 0.9375rem;
 }
+
+.extension-hero {
+  padding-top: 5rem;
+  padding-bottom: 6rem;
+}
+
+.extension-hero h1 {
+  font-family: "Red Hat Display", sans-serif;
+  font-size: clamp(2.75rem, 6vw, 5.75rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin: 0 0 1.25rem;
+}
+
+.extension-hero .hero-description {
+  max-width: 62rem;
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  line-height: 1.55;
+}
+
+.extension-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.4rem 0 0;
+  color: #fff;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.extension-status-dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #ffb24c;
+  box-shadow: 0 0 0 0.3rem rgba(255, 178, 76, 0.18);
+}
+
+.extension-link {
+  display: inline-block;
+  margin-left: 1rem;
+  padding-bottom: 0.15rem;
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.extension-link:hover,
+.extension-link:focus {
+  color: #fff;
+  border-color: #fff;
+}
+
+.extension-summary {
+  padding: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.42);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.42);
+  color: #fff;
+}
+
+.extension-summary strong {
+  display: block;
+  margin-bottom: 0.8rem;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.extension-summary p {
+  margin: 0;
+  color: #dce2e8;
+  line-height: 1.65;
+}
+
+.extension-section {
+  padding: 4.5rem 0;
+}
+
+.extension-section-muted {
+  background: #f4f6f8;
+}
+
+.extension-reading {
+  max-width: 1100px;
+}
+
+.extension-reading h2 {
+  margin-top: 4rem;
+}
+
+.extension-reading h2:first-child {
+  margin-top: 0;
+}
+
+.extension-reading > p,
+.extension-reading > ul,
+.extension-reading > ol {
+  max-width: 74ch;
+}
+
+.extension-lead {
+  font-family: "Red Hat Display", sans-serif;
+  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+  line-height: 1.45;
+  color: #1f2b36;
+}
+
+.extension-callout {
+  max-width: 74ch;
+  margin: 2rem 0 3rem;
+  padding: 1.1rem 1.3rem;
+  line-height: 1.7;
+  border-radius: 5px;
+}
+
+.extension-callout strong {
+  display: block;
+}
+
+.extension-endpoints {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 52rem;
+  margin-top: 1.5rem;
+}
+
+.extension-endpoints code {
+  display: block;
+  padding: 0.75rem 1rem;
+  color: #263646;
+  background: #f0f3f6;
+  border-left: 1px solid #2d3f50;
+}
+
+.extension-links {
+  list-style: none;
+  margin: 1rem 0 2rem;
+  padding: 0;
+}
+
+.extension-links li {
+  margin: 0;
+  border-bottom: 1px solid #d8dde3;
+}
+
+.extension-links a {
+  display: block;
+  padding: 0.8rem 0;
+  border-bottom: 0;
+  color: #263646;
+  font-weight: 600;
+}
+
+.extension-checks {
+  padding-left: 1.25rem;
+}
+
+.extension-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 4rem;
+  padding-top: 2rem;
+  border-top: 2px solid #000;
+}
+
+.extension-cta h3 {
+  margin-top: 0;
+}
+
+.extension-cta p {
+  margin: 0;
+}
+
+@media (max-width: 991.98px) {
+  .extension-hero {
+    padding-top: 3.5rem;
+    padding-bottom: 4.5rem;
+  }
+
+  .extension-summary {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .extension-section {
+    padding: 3rem 0;
+  }
+
+  .extension-link {
+    display: block;
+    width: fit-content;
+    margin: 1.2rem 0 0;
+  }
+
+  .extension-cta {
+    display: block;
+  }
+
+  .extension-cta .btn {
+    margin-top: 1.25rem;
+  }
+}
