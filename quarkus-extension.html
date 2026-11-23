@@ -122,11 +122,11 @@
             </div>
 
             <h2>Install</h2>
-            <p>Version 4.0.2 can be used once it is available on Maven Central:</p>
+            <p>Version 4.0.3 can be used once it is available on Maven Central:</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
     &lt;groupId&gt;dev.queryable&lt;/groupId&gt;
     &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
-    &lt;version&gt;4.0.2&lt;/version&gt;
+    &lt;version&gt;4.0.3&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
             <p>Applications also select their JDBC driver and JSON extension:</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
@@ -137,6 +137,12 @@
     &lt;groupId&gt;io.quarkus&lt;/groupId&gt;
     &lt;artifactId&gt;quarkus-rest-jackson&lt;/artifactId&gt;
 &lt;/dependency&gt;</code></pre>
+
+            <h2>What's new in 4.0.3</h2>
+            <ul>
+              <li>Use <a href="/docs/quarkus-queryable.html#class-filters"><code>@Q</code> on classes</a> and filter element collections by membership.</li>
+              <li>Filter <a href="/docs/quarkus-queryable.html#date-ranges"><code>java.util.Date</code> ranges</a> with inclusive UTC day boundaries.</li>
+            </ul>
 
             <h2>What's new in 4.0.2</h2>
             <ul>

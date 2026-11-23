@@ -55,7 +55,7 @@
                 <div class="extension-summary">
                   <strong>For the Quarkus extension</strong>
                   <p>
-                    This guide describes version 4.0.2 of the extension, not the
+                    This guide describes version 4.0.3 of the extension, not the
                     Queryable Maven plugin used by the original documentation.
                   </p>
                 </div>
@@ -78,6 +78,8 @@
                   <ul class="extension-links">
                     <li><a href="#installation">Installation and first entity</a></li>
                     <li><a href="#filters">Built-in query filters</a></li>
+                    <li><a href="#class-filters">Class-level filters and collections</a></li>
+                    <li><a href="#date-ranges">Date ranges</a></li>
                     <li><a href="#custom-filters">Custom filters</a></li>
                     <li><a href="#hibernate-filters">Hibernate filters and SQL subqueries</a></li>
                   </ul>
@@ -94,11 +96,11 @@
             </nav>
 
             <h2 id="installation">Installation and first entity</h2>
-            <p>Add the extension to your application once version 4.0.2 is available on Maven Central:</p>
+            <p>Add the extension to your application once version 4.0.3 is available on Maven Central:</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
     &lt;groupId&gt;dev.queryable&lt;/groupId&gt;
     &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
-    &lt;version&gt;4.0.2&lt;/version&gt;
+    &lt;version&gt;4.0.3&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
             <p>
               Applications must also select a JDBC driver and JSON provider, for
@@ -156,6 +158,53 @@ GET /api/developers?obj.active=false</code></pre>
                 </tbody>
               </table>
             </div>
+            <h3 id="class-filters">Class-level filters and collections</h3>
+            <p>
+              Use <code>@Q</code> on an entity to expose equality filters for
+              supported persistent scalar fields and <code>@ElementCollection</code>
+              fields, including inherited fields. On a mapped superclass, it applies
+              to that superclass's own fields. An explicit field-level
+              <code>@Q</code> overrides its name and prefix; class-level attributes
+              do not configure individual fields.
+            </p>
+            <pre><code class="hljs java">@Entity
+@Q
+@QRs("/products")
+public class Product extends PanacheEntity {
+    public String name;
+
+    @ElementCollection
+    public List&lt;String&gt; tags;
+}</code></pre>
+            <p>
+              <code>GET /products?obj.name=Book&amp;obj.tags=java</code> tests
+              equality and membership. Field-level <code>@Q</code> can also enable
+              membership; supported basic element types include enums. Collections
+              work with OR alternatives but not ranges.
+            </p>
+            <p>
+              Static, transient, embedded and association fields are not exposed
+              automatically; <code>@QLogicalDelete</code> retains its behavior.
+              Class-level <code>@Q</code> can expose identifiers and sensitive
+              fields: use field-level annotations when only specific fields should
+              be searchable. Query filters are not authorization.
+            </p>
+
+            <h3 id="date-ranges">java.util.Date ranges</h3>
+            <p>
+              <code>@Q</code> supports equality and inclusive ranges on
+              <code>java.util.Date</code>. A date without a time uses UTC:
+              <code>from.createdAt=2026-03-10</code> starts at midnight and
+              <code>to.createdAt=2026-03-10</code> ends at
+              <code>23:59:59.999Z</code>. Equality uses the start of the UTC day.
+            </p>
+            <p>
+              ISO date-times with offsets are exact instants. ISO local date-times
+              and the legacy formats <code>yyyy-MM-dd HH:mm[:ss]</code>,
+              <code>dd/MM/yyyy HH:mm[:ss]</code> and
+              <code>dd/MM/yyyy, HH:mm[:ss]</code> are interpreted in UTC.
+              Invalid dates return HTTP 400; URL-encode plus signs and spaces.
+            </p>
             <h3 id="or-filters">Combining filters with OR</h3>
             <p>
               Prefix supported filter parameters with <code>or.</code> to put them
