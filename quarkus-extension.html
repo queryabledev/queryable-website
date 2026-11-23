@@ -122,10 +122,11 @@
             </div>
 
             <h2>Install</h2>
+            <p>Version 4.0.2 can be used once it is available on Maven Central:</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
     &lt;groupId&gt;dev.queryable&lt;/groupId&gt;
     &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
-    &lt;version&gt;4.0.1&lt;/version&gt;
+    &lt;version&gt;4.0.2&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
             <p>Applications also select their JDBC driver and JSON extension:</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
@@ -137,17 +138,18 @@
     &lt;artifactId&gt;quarkus-rest-jackson&lt;/artifactId&gt;
 &lt;/dependency&gt;</code></pre>
 
+            <h2>What's new in 4.0.2</h2>
+            <ul>
+              <li>Combine supported filters with <a href="/docs/quarkus-queryable.html#or-filters"><code>or.*</code></a>, including repeated values and custom Criteria filters.</li>
+              <li>Use <a href="/docs/quarkus-queryable.html#query-options"><code>EXECUTE_ALWAYS</code> and <code>WITHOUT_PARAMETERS</code></a> for fixed conditions and parameterless Hibernate filters.</li>
+            </ul>
+
             <h2>What's new in 4.0.1</h2>
             <ul>
               <li>Connect REST parameters to existing Hibernate filters, including SQL subqueries, with <code>@QFilter</code>.</li>
               <li>Infer the entity type from <code>QueryableFilter&lt;T&gt;</code> and <code>QueryableRsListener&lt;T&gt;</code>.</li>
               <li>Validate creates and updates in lifecycle callbacks using REST exceptions.</li>
             </ul>
-            <p>
-              Known limitation: <code>QOption.EXECUTE_ALWAYS</code> and
-              <code>WITHOUT_PARAMETERS</code> are not applied by this extension.
-            </p>
-
             <h2>Minimal example</h2>
             <pre><code class="hljs java">@Entity
 @QRs("/api/developers")

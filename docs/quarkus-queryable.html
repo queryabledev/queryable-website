@@ -55,7 +55,7 @@
                 <div class="extension-summary">
                   <strong>For the Quarkus extension</strong>
                   <p>
-                    This guide describes version 4.0.1 of the extension, not the
+                    This guide describes version 4.0.2 of the extension, not the
                     Queryable Maven plugin used by the original documentation.
                   </p>
                 </div>
@@ -94,11 +94,11 @@
             </nav>
 
             <h2 id="installation">Installation and first entity</h2>
-            <p>Add the extension to your application:</p>
+            <p>Add the extension to your application once version 4.0.2 is available on Maven Central:</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
     &lt;groupId&gt;dev.queryable&lt;/groupId&gt;
     &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
-    &lt;version&gt;4.0.1&lt;/version&gt;
+    &lt;version&gt;4.0.2&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
             <p>
               Applications must also select a JDBC driver and JSON provider, for
@@ -156,12 +156,59 @@ GET /api/developers?obj.active=false</code></pre>
                 </tbody>
               </table>
             </div>
-            <div class="warning extension-callout">
-              <strong>Known limitation</strong>
-              The <code>options</code> attribute and <code>QOption</code> values
-              are not applied by this extension. Do not rely on
-              <code>EXECUTE_ALWAYS</code> or <code>WITHOUT_PARAMETERS</code>.
-            </div>
+            <h3 id="or-filters">Combining filters with OR</h3>
+            <p>
+              Prefix supported filter parameters with <code>or.</code> to put them
+              in a single OR group. A parameter can be repeated, and different
+              fields and operators can be combined:
+            </p>
+            <pre><code class="hljs">GET /customers?or.obj.name=Alice&amp;or.obj.name=Bob
+GET /customers?or.obj.name=Alice&amp;or.like.surname=rossi</code></pre>
+            <p>
+              The operator does not change: <code>or.obj.name</code> means equality,
+              while <code>or.like.surname</code> is a case-insensitive substring.
+              All ordinary filters remain in AND with the OR group. Equality,
+              ranges, lists, LIKE lists and the legacy null filters are supported
+              for fields already exposed by their annotations.
+            </p>
+            <p>
+              Logical-delete filters, fixed <code>EXECUTE_ALWAYS</code> conditions
+              and Hibernate <code>@QFilter</code> conditions stay in AND and cannot
+              be put in the OR group. Unknown, unsupported or invalid
+              <code>or.*</code> parameters return HTTP 400. Collection results and
+              <code>listSize</code> use the same filters; the separate
+              <code>/count</code> endpoint does not.
+            </p>
+            <h3 id="query-options">Query options</h3>
+            <p>
+              <code>QOption.EXECUTE_ALWAYS</code> applies a fixed
+              <code>condition</code> on <code>@Q</code> (typed equality) or
+              <code>@QLike</code> (case-insensitive substring). Request parameters
+              for that annotation, including <code>@Q</code> ranges, are ignored.
+              The condition must be non-empty and valid.
+            </p>
+            <pre><code class="hljs java">@Q(condition = "OPEN", options = QOption.EXECUTE_ALWAYS)
+public State state;
+
+@QLike(condition = "ACME", options = QOption.EXECUTE_ALWAYS)
+public String customerName;</code></pre>
+            <p>
+              <code>QOption.WITHOUT_PARAMETERS</code> activates an existing
+              Hibernate filter when its query parameter is present, regardless of
+              its value. Omit <code>filterParam</code>; define only one mapping for
+              that filter, whose Hibernate parameters must be absent or have a
+              resolver.
+            </p>
+            <pre><code class="hljs java">@FilterDef(name = "Contract.current")
+@Filter(name = "Contract.current", condition = "archived = false")
+@QFilter(name = "Contract.current", queryParam = "only.current",
+    options = QOption.WITHOUT_PARAMETERS)</code></pre>
+            <p>
+              <code>GET /contracts?only.current</code> activates the filter.
+              Other option combinations are unsupported; options on
+              <code>@QList</code>, <code>@QLikeList</code>, <code>@QNil</code>
+              and <code>@QNotNil</code> are ignored. Filters are not authorization.
+            </p>
 
             <h2 id="custom-filters">Custom filters</h2>
             <p>
@@ -184,6 +231,17 @@ public class DeveloperFilter implements QueryableFilter&lt;Developer&gt; {
               query parameters. The entity type is inferred from the generic type,
               including through generic superclasses. Existing
               <code>entityType()</code> overrides remain supported.
+            </p>
+            <p>Custom Criteria filters can contribute alternatives to the OR group:</p>
+            <pre><code class="hljs java">for (String city : context.orParams("address.city")) {
+    context.addOr(context.criteriaBuilder().equal(
+        context.root().get("address").get("city"), city));
+}</code></pre>
+            <p>
+              <code>orParams</code> reads all occurrences of
+              <code>or.address.city</code> and marks it as handled. Validate custom
+              values and return a REST error if invalid. Custom parameters are not
+              automatically added to OpenAPI.
             </p>
 
             <h2 id="hibernate-filters">Hibernate filters and SQL subqueries</h2>
