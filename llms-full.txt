@@ -1,106 +1,297 @@
-# Queryable agent reference
+# Quarkus Queryable — Full AI reference
 
-Queryable is a Maven plugin for Quarkus and Hibernate Panache. It generates editable
-JAX-RS source code and query filters from annotations on entity fields.
+Quarkus Queryable is a Quarkus extension that adds expressive collection
+queries to Hibernate ORM REST Data with Panache. It reads entity annotations
+during Quarkus augmentation and generates bytecode; it does not generate
+editable REST Java source files.
 
-## Installation
-
-Coordinates:
+The website's Maven installation coordinates are:
 
 ```xml
-<groupId>it.n-ess.queryable</groupId>
-<artifactId>queryable-maven-plugin</artifactId>
-<version>3.0.15</version>
+<dependency>
+    <groupId>io.quarkiverse.queryable</groupId>
+    <artifactId>quarkus-queryable</artifactId>
+    <version>4.0.4</version>
+</dependency>
 ```
 
-Initialize the minimal API and sample entity once:
+Applications must still select a JDBC driver and JSON provider. The extension
+declares its required Quarkus runtime extensions. REST Data Panache owns
+standard CRUD, count, OpenAPI and transaction behavior; Queryable replaces
+only the collection `GET` endpoint to add its query language.
 
-```bash
-./mvnw queryable:install
-```
-
-Generate V3 sources:
-
-```bash
-./mvnw queryable:source
-```
-
-Generate V4 criteria sources:
-
-```bash
-./mvnw queryable:sourcev4
-```
-
-Select or exclude model classes with comma-separated simple class names:
-
-```bash
-./mvnw queryable:source -Dclasses=Customer,Order
-./mvnw queryable:source -DexcludeClasses=Customer,Order
-```
-
-Whitespace and duplicate names are ignored. Exclusions take precedence over
-selections and `@QInclude`. `@QExclude` is always respected.
-
-## Filter annotations
-
-- `@Q`: equality, temporal range, and type-aware scalar filtering.
-- `@QLike`: case-insensitive partial matching.
-- `@QLikeList`: OR-like matching for comma-separated values.
-- `@QList`: `IN` filtering for `String`, `Integer`, `Long`, `BigInteger`, or `BigDecimal`.
-- `@QLogicalDelete`: logical-delete controls.
-- `@QNil` and `@QNotNil`: null and non-null filters.
-- `@QInclude`, `@QExclude`: model generation selection.
-- `@QOrderBy`: default ordering.
-- `@QRs`: REST service controls.
-- `@QT`: generated test values.
-
-For `@QList` on a `BigDecimal` field:
+## Minimal example
 
 ```java
-@QList
-public BigDecimal amount;
+@Entity
+@QRs("/api/developers")
+@QOrderBy("surname asc")
+public class Developer extends PanacheEntityBase {
+    @UuidGenerator
+    @Id
+    @QList
+    public String uuid;
+
+    @QLike
+    public String name;
+
+    @QLike
+    public String surname;
+
+    @QList
+    public String team_uuid;
+
+    @QLogicalDelete
+    public boolean active = true;
+}
 ```
 
-V3 generates a pluralized Hibernate parameter and parses comma-separated values
-with `asBigDecimalList`. V4 generates a typed `CriteriaBuilder.In<BigDecimal>`
-predicate. Invalid numeric input follows normal Java parsing failure behavior.
+This keeps the standard REST Data Panache endpoints and adds collection
+queries such as:
 
-## Model subpackages
+```text
+GET /api/developers?like.surname=pi
+GET /api/developers?obj.team_uuid=<uuid>
+GET /api/developers?obj.active=false
+```
 
-`<useModelSubPackage>true</useModelSubPackage>` mirrors an entity's full relative
-directory below `sourceModelDirectory` into the REST package below
-`sourceRestDirectory`. The default is `false`. Switching locations preserves
-manual methods, `@QExclude`, and V3 preserved-filter hooks. Conflicting old and
-new service copies cause generation to fail.
+## Built-in filters
 
-## V3 preserved filters
+Queryable annotations are processed with Jandex during Quarkus augmentation.
+They produce validated Jakarta Persistence Criteria API predicates at runtime.
 
-Use `@QPreserveFilters({"Entity.filter.name"})` to retain named Hibernate
-`@FilterDef`/`@Filter` pairs. Bind activation methods with
-`@QPreservedFilter("Entity.filter.name")`; the method must be concrete,
-non-static, return `void`, and accept `PanacheQuery<Entity>`. Invalid definitions
-or bindings fail generation. Missing hooks warn. V4 is unchanged.
+### `@Q`: equality, inequality and ranges
 
-## QEEX
+- `obj.<field>`: equality.
+- `not.<field>`: inequality (`<>`); SQL null semantics apply, so null values
+  do not match.
+- `from.<field>` or `gt.<field>`: greater than (`>`).
+- `efrom.<field>` or `gte.<field>`: greater than or equal (`>=`).
+- `to.<field>` or `lt.<field>`: less than (`<`).
+- `eto.<field>` or `lte.<field>`: less than or equal (`<=`).
 
-QEEX is optional and independent of entity filters. Generate its support with:
+Ranges require comparable fields. Use only one alias for an operator on a field
+in a request; conflicting aliases return HTTP 400. Different operators can be
+combined. The `name` attribute changes the field name for all parameters;
+`prefix` changes only the equality parameter.
+
+Earlier Queryable versions treated `from` and `to` as inclusive. In the current
+behavior, use `efrom` and `eto` to express inclusive lower and upper bounds.
+
+For `java.util.Date`, a date without a time represents a UTC day:
+
+- `efrom`/`gte` includes the start of the day.
+- `eto`/`lte` includes the end of the day.
+- `from`/`gt` starts after the end of the day.
+- `to`/`lt` ends before the start of the day.
+- Equality uses the start of the UTC day.
+
+ISO date-times with offsets are exact instants. ISO local date-times and the
+legacy formats `yyyy-MM-dd HH:mm[:ss]`, `dd/MM/yyyy HH:mm[:ss]` and
+`dd/MM/yyyy, HH:mm[:ss]` are interpreted in UTC. Invalid dates return HTTP
+400. URL-encode plus signs and spaces in query values.
+
+### `@QLike`: substring filters
+
+`@QLike` exposes four parameters:
+
+- `like.<field>=value`: case-insensitive substring.
+- `notlike.<field>=value`: case-insensitive substring negation.
+- `ie.<field>`: matches an empty string.
+- `nie.<field>`: matches a non-empty string.
+
+The `ie` and `nie` filters depend on parameter presence; their values are
+ignored. SQL null semantics apply: null fields do not match `notlike`, `ie` or
+`nie`. Empty strings and nulls may be treated identically by some databases.
+Use `@QNil` or `@QNotNil` to test null values. SQL LIKE wildcards in `like`
+and `notlike` values, including `%` and `_`, retain their wildcard meaning.
+
+The `name` attribute changes the field name for all four parameters; `prefix`
+changes only the positive `like` parameter. With `QOption.EXECUTE_ALWAYS`, the
+fixed substring predicate applies and all four request parameters are ignored.
+
+### Directional strings, lists and null checks
+
+- `@QRLike` uses `rlike.<field>` for case-insensitive “starts with”.
+- `@QLLike` uses `llike.<field>` for case-insensitive “ends with”.
+- Both directional filters support `name` and `prefix`.
+- `@QList` uses comma-separated values for `IN`.
+- `@QLikeList` uses an OR of comma-separated substring predicates.
+- `@QNil` uses `nil.<field>` for `IS NOT NULL`.
+- `@QNotNil` uses `notNil.<field>` for `IS NULL`.
+- `@QLogicalDelete` defaults its field to the true/active value.
+- `@QOrderBy` sets the default entity ordering.
+
+### Class-level filters and element collections
+
+Applying `@Q` to an entity exposes equality filters for supported persistent
+scalar fields and `@ElementCollection` fields, including inherited fields. On
+a mapped superclass, it applies to that superclass's own fields. Static,
+transient, embedded and association fields are not exposed automatically.
+
+For example, `GET /products?obj.name=Book&obj.tags=java` checks scalar equality
+and collection membership; `not.tags=java` checks non-membership. A field-level
+`@Q` can enable membership without class-level `@Q`. Basic element types,
+including enums, are converted to the collection element type. Ranges are not
+supported for collections. OR alternatives work with membership, and collection
+counts do not duplicate rows.
+
+Class-level `@Q` can expose identifiers and sensitive fields. Prefer
+field-level annotations when only selected fields should be searchable.
+Queryable filters are not authorization controls.
+
+## Combining filters with OR
+
+Prefix supported query parameters with `or.` to combine their predicates in a
+single OR group. Repeat a parameter to add alternatives:
+
+```text
+GET /customers?or.obj.name=Alice&or.obj.name=Bob
+GET /customers?or.obj.name=Alice&or.like.surname=rossi
+```
+
+The operator is unchanged by the prefix. Supported filters include `@Q`
+equality, inequality and ranges; `@QLike` and its variants; `@QRLike`;
+`@QLLike`; `@QList`; `@QLikeList`; `@QNil`; and `@QNotNil`, subject to their
+normal annotations and configured parameter names. Each occurrence contributes
+an alternative, including repeated values for the same parameter.
+
+Non-prefixed filters remain in AND with the OR group. The same filters apply
+to the collection result and its `listSize` count before pagination. Logical
+delete filters, fixed `EXECUTE_ALWAYS` conditions and Hibernate `@QFilter`
+conditions remain in AND and cannot be placed in the OR group. Unsupported or
+invalid `or.*` parameters return HTTP 400. The separate `/count` endpoint is
+not filtered.
+
+## Query options
+
+`QOption.EXECUTE_ALWAYS` applies a fixed `condition` on `@Q` or `@QLike`.
+For `@Q`, the condition is converted to the field type and used as equality;
+for `@QLike`, it is a case-insensitive substring. Request parameters for that
+annotation are ignored. The condition must be non-empty and valid; specifying
+`condition` without `EXECUTE_ALWAYS` is rejected.
+
+`QOption.WITHOUT_PARAMETERS` is supported on `@QFilter` to activate an existing
+Hibernate filter when its REST query parameter is present, regardless of its
+value. Omit `filterParam` and define only one `@QFilter` mapping for that
+filter. Hibernate filter parameters must be absent or have a Hibernate
+resolver; otherwise configuration is rejected. Without the REST parameter,
+Queryable does not activate the filter.
+
+Other `QOption` combinations are unsupported. The `options` attributes on
+`@QList`, `@QLikeList`, `@QNil` and `@QNotNil` are currently ignored.
+
+## Custom Criteria filters
+
+Implement `QueryableFilter<T>` as a CDI bean to contribute JPA Criteria
+predicates to a generated collection endpoint:
+
+```java
+@ApplicationScoped
+public class DeveloperFilter implements QueryableFilter<Developer> {
+    @Override
+    public void contribute(QueryableFilterContext<Developer> context) {
+        String team = context.param("team.code");
+        if (team != null) {
+            context.add(context.criteriaBuilder().equal(
+                context.root().get("team").get("code"), team));
+        }
+    }
+}
+```
+
+The context exposes a `CriteriaBuilder`, entity `Root`, request parameters via
+`param`/`params`, and `orParams` for opting into the OR group. Predicates added
+with `add` are ANDed with other conditions; `addOr` adds OR alternatives.
+Custom contributors run separately for the collection query and filtered
+`listSize` count. The separate REST Data Panache `/count` endpoint and other
+CRUD operations are not filtered.
+
+The entity type is inferred from `QueryableFilter<T>`, including generic
+superclasses. Custom contributors must validate their own values and return a
+REST error for invalid values. Custom parameters are not automatically added to
+generated OpenAPI. The context does not expose the enclosing Criteria query,
+so it cannot create Criteria subqueries directly.
+
+## Hibernate filters and SQL subqueries
+
+Use `@QFilter` to connect a REST query parameter to an existing Hibernate
+`@FilterDef` and `@Filter`. Hibernate owns the SQL condition and alias handling;
+Queryable does not generate or modify those annotations. Hibernate filter
+parameters are converted using their declared types. Invalid values or missing
+required parameters return HTTP 400.
+
+`@QFilter` is repeatable. For filters with multiple parameters, use one mapping
+per parameter with the same filter name. When any parameter is supplied, all
+parameters without Hibernate resolvers are required. Queryable does not
+overwrite or disable a filter already enabled on the same Hibernate session;
+a request that tries to activate it fails.
+
+Queryable applies the filter independently to the collection query and its
+`listSize` count, then disables it on success or failure. It does not apply to
+the separate `/count` endpoint or other CRUD operations. Filter conditions are
+application-defined SQL: bind values with named parameters and do not use an
+optional query filter as authorization.
+
+## REST lifecycle
+
+Implement `QueryableRsListener<T>` in `service.rs`. Callback phases are:
+
+- Fetch: `@PreFetch`, `@PostFetch`.
+- List: `@PreList`, `@PostList`.
+- Create: `@PrePersist`, `@PostPersist`.
+- Update: `@PreUpdate`, `@PostUpdate`.
+- Delete: `@PreDelete`, `@PostDelete`.
+
+A callback may accept no argument, the entity, its identifier, `List<T>` for
+`@PostList`, or `QueryableEvent<T>` for operation metadata. The listener entity
+type is inferred from the generic type, including through generic superclasses;
+existing `entityType()` overrides remain supported.
+
+Pre-callbacks can validate or mutate entities before persistence. Throw a
+Jakarta REST exception to reject a create or update with the corresponding
+HTTP status. These are Queryable listener annotations, not JPA lifecycle
+annotations with the same names. Post-callbacks for writes run after commit via
+JTA synchronizations; exceptions are logged and cannot roll back a committed
+transaction.
+
+## Security
+
+Queryable does not provide a separate authorization system. Use normal Quarkus
+HTTP security policies for CRUD and collection endpoints. Lifecycle listeners
+can inject `SecurityIdentity` for audit fields. Keep creation fields
+server-owned, for example by restoring them in `@PreUpdate`. For role-specific
+authorization use Quarkus permission policies, OIDC/JWT, or the application's
+security extension. Query filters are not authorization.
+
+## Testing
+
+The repository's `integration-tests` module is a Quarkus application that
+exercises entities, REST endpoints, filters, CDI hooks, OpenAPI, security and
+post-commit effects:
 
 ```bash
-./mvnw queryable:qeexinstall
-./mvnw queryable:qeexsource
+mvn clean install
 ```
 
-`qeexinstall` destructively replaces the generated
-`{groupId}.api.service.RsResponseService`; preserve customizations first. Generated
-implementations do not call the corresponding `QeexConfig` override methods.
-The `language` header is not `Accept-Language`. Do not use the current mutable
-application-scoped language filter as request isolation. Exception JSON currently
-concatenates unescaped message values.
+The standalone `consumer-tests` module consumes the installed extension like
+an external application:
 
-## Authoritative references
+```bash
+mvn install -DskipTests
+mvn -f consumer-tests/pom.xml test
+```
 
-- Human documentation: https://queryable.dev/docs/
-- Installation and examples: https://github.com/n-essio/queryable/blob/main/README.md
-- Agent workflow and invariants: https://queryable.dev/AGENTS.md
-- Generated HTTP query rules: https://github.com/n-essio/queryable/blob/main/API.MD
-- Source: https://github.com/n-essio/queryable
+Before a release, the source documentation recommends validating PostgreSQL
+CRUD, custom `QueryableFilter`, OIDC/JWT and `SecurityIdentity`, overridden
+list/query behavior, migration from Queryable 3, JVM build, dev mode, and
+native build scenarios.
+
+## Authoritative sources
+
+- [Official source repository](https://github.com/quarkiverse/quarkus-queryable)
+- [Documentation source directory](https://github.com/quarkiverse/quarkus-queryable/tree/main/docs/modules/ROOT/pages)
+- [API Javadoc](https://queryable.dev/javadocs/)
+- [Quarkiverse Hub](https://github.com/quarkiverse#welcome-to-quarkiverse-hub)
+- [Human-readable website guide](https://queryable.dev/docs/quarkus-queryable.html)
+- [Separate legacy Maven plugin page](https://queryable.dev/maven-plugin.html)

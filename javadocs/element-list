@@ -1,0 +1,6 @@
+io.quarkiverse.queryable.deployment
+io.quarkiverse.queryable.example.model
+io.quarkiverse.queryable.example.service.filters
+io.quarkiverse.queryable.example.service.rs
+io.quarkiverse.queryable.runtime
+io.quarkiverse.queryable.runtime.spi
