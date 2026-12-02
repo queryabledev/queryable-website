@@ -152,6 +152,72 @@
 
         <section class="extension-section extension-section-muted">
           <div class="container extension-reading">
+            <h2 id="how-queryable-works">How Queryable builds queries</h2>
+            <p>
+              During Quarkus augmentation, Queryable emits REST resource and adapter bytecode
+              for each <code>@QRs</code> entity. At request time, the shared runtime reads the
+              entity's query annotations and builds the Criteria predicates. A single
+              collection endpoint handles the supported query annotations.
+            </p>
+
+            <h3>Declare the filters on the entity</h3>
+            <pre><code class="hljs java">@Entity
+@QRs("/api/developers")
+public class Developer extends PanacheEntity {
+    @QLike
+    public String name;
+
+    @Q
+    public LocalDate hiredOn;
+}</code></pre>
+
+            <h3>The generated REST resource</h3>
+            <p>This Java sketch shows what the generated resource bytecode does.</p>
+            <pre><code class="hljs java">@Path("/api/developers")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class DeveloperQueryableResource extends QueryableGeneratedResource&lt;Developer&gt; {
+    public DeveloperQueryableResource() {
+        super(Developer.class);
+    }
+
+    @GET
+    public Response list(
+            @QueryParam("startRow") @DefaultValue("0") String startRow,
+            @QueryParam("pageSize") @DefaultValue("10") String pageSize,
+            @QueryParam("orderBy") String orderBy,
+            @Context UriInfo uriInfo) {
+        return listInternal(uriInfo);
+    }
+}</code></pre>
+
+            <h3>From request parameters to Criteria predicates</h3>
+            <pre><code>GET /api/developers?like.name=ada&amp;efrom.hiredOn=2025-01-01</code></pre>
+            <p>The shared runtime contributes predicates equivalent to the following.</p>
+            <pre><code class="hljs java">cb.like(
+    cb.lower(root.get("name")),
+    "%ada%"
+);
+
+cb.greaterThanOrEqualTo(
+    root.get("hiredOn"),
+    LocalDate.parse("2025-01-01")
+);</code></pre>
+            <p>
+              The query combines these predicates with <code>AND</code>. Supported parameters
+              prefixed with <code>or.</code> form a separate <code>cb.or(...)</code> group,
+              which is combined with the other predicates using <code>AND</code>.
+            </p>
+            <p>
+              <a href="https://docs.quarkiverse.io/quarkus-queryable/dev/filters.html">Filter syntax</a>
+              &middot;
+              <a href="https://github.com/quarkiverse/quarkus-queryable/blob/main/runtime/src/main/java/io/quarkiverse/queryable/runtime/QueryableEngine.java">QueryableEngine.java</a>
+            </p>
+          </div>
+        </section>
+
+        <section class="extension-section extension-section-muted">
+          <div class="container extension-reading">
             <h2>Part of Quarkiverse Hub</h2>
             <p>
               Quarkus Queryable is hosted by the
