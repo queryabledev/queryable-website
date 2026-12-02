@@ -93,14 +93,14 @@
                 or the <a href="/AGENTS.md">plugin agent guide</a>.
               </p>
               <h3>Add the plugin</h3>
-              <pre><code class="hljs bash">./mvnw it.n-ess.queryable:queryable-maven-plugin:3.0.15:add</code></pre>
+              <pre><code class="hljs bash">./mvnw it.n-ess.queryable:queryable-maven-plugin:3.0.16:add</code></pre>
               <p>Or add it directly to the build section of <code>pom.xml</code>:</p>
               <pre><code class="hljs xml">&lt;build&gt;
   &lt;plugins&gt;
     &lt;plugin&gt;
     &lt;groupId&gt;it.n-ess.queryable&lt;/groupId&gt;
     &lt;artifactId&gt;queryable-maven-plugin&lt;/artifactId&gt;
-    &lt;version&gt;3.0.15&lt;/version&gt;
+    &lt;version&gt;3.0.16&lt;/version&gt;
     &lt;/plugin&gt;
   &lt;/plugins&gt;
 &lt;/build&gt;</code></pre>
@@ -152,6 +152,9 @@
             <h3>Process selected model classes</h3>
             <p>Pass one or more simple class names separated by commas:</p>
             <pre><code class="hljs bash">./mvnw queryable:source -Dclasses=Customer,Order</code></pre>
+            <p>Since 3.0.16, V3 parses only the selected classes and their local superclasses.
+              Unrelated model files, such as enums and interfaces, are not parsed; only selected classes are regenerated.
+              See the <a href="https://github.com/queryabledev/queryable/releases/tag/3.0.16">3.0.16 release notes</a>.</p>
             <h3>Exclude selected model classes</h3>
             <p>Process all eligible model classes except the listed simple class names:</p>
             <pre><code class="hljs bash">./mvnw queryable:source -DexcludeClasses=Customer,Order</code></pre>
@@ -183,7 +186,7 @@
             <pre><code class="hljs xml">&lt;plugin&gt;
     &lt;groupId&gt;it.n-ess.queryable&lt;/groupId&gt;
     &lt;artifactId&gt;queryable-maven-plugin&lt;/artifactId&gt;
-    &lt;version&gt;3.0.15&lt;/version&gt;
+    &lt;version&gt;3.0.16&lt;/version&gt;
     &lt;configuration&gt;
         &lt;useModelSubPackage&gt;true&lt;/useModelSubPackage&gt;
     &lt;/configuration&gt;
