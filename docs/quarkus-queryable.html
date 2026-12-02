@@ -92,6 +92,7 @@
                 <div class="col-md-6">
                   <ul class="extension-links">
                     <li><a href="#lifecycle">REST lifecycle and validation</a></li>
+                    <li><a href="#concurrency">Concurrency and virtual threads</a></li>
                     <li><a href="#security">Security</a></li>
                     <li><a href="#testing">Testing real applications</a></li>
                     <li><a href="#resources">Tutorial and source documentation</a></li>
@@ -476,6 +477,30 @@ public class CustomerRsListener implements QueryableRsListener&lt;Customer&gt; {
               their exceptions are logged and cannot roll back an already committed
               transaction.
             </p>
+
+            <h2 id="concurrency">Concurrency and virtual threads</h2>
+            <p>
+              Generated endpoints can handle concurrent requests. Queryable keeps
+              query parameters and predicates local to each invocation. Quarkus
+              provides a Hibernate session for the current transaction or, for
+              reads outside a transaction with request-scoped access enabled,
+              for the current request. Hibernate filters enabled by Queryable
+              are scoped to that session and removed after each query, including
+              when the query fails.
+            </p>
+            <p>
+              With Java 21 or later, enable virtual threads for blocking Quarkus
+              REST endpoints in the application's <code>application.properties</code>
+              and rebuild the application.
+            </p>
+            <pre><code>quarkus.rest.blocking.signatures.execution.mode=virtual-thread</code></pre>
+            <p>
+              Application-scoped custom filters and lifecycle listeners must
+              handle concurrent invocations safely. Concurrent updates to the
+              same row follow the application's transaction isolation and
+              locking policy.
+            </p>
+            <p><a href="https://quarkus.io/guides/rest-virtual-threads/#use-virtual-threads-for-every-endpoint">Quarkus REST virtual thread guide</a></p>
 
             <h2 id="security">Security</h2>
             <p>

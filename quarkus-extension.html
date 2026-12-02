@@ -116,6 +116,12 @@
               the collection <code>GET</code> endpoint and its richer query language.
             </p>
 
+            <p>
+              Concurrent requests use isolated Hibernate sessions, and generated
+              endpoints support virtual threads when enabled in Quarkus REST.
+              See the <a href="/docs/quarkus-queryable.html#concurrency">concurrency and virtual threads guide</a>.
+            </p>
+
             <div class="warning extension-callout">
               <strong>Part of Quarkiverse Hub</strong>
               The <a href="https://github.com/quarkiverse/quarkus-queryable">Quarkus Queryable project</a>
