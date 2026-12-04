@@ -11,14 +11,15 @@ The website's Maven installation coordinates are:
 <dependency>
     <groupId>io.quarkiverse.queryable</groupId>
     <artifactId>quarkus-queryable</artifactId>
-    <version>4.0.4</version>
+    <version>4.0.5</version>
 </dependency>
 ```
 
 Applications must still select a JDBC driver and JSON provider. The extension
 declares its required Quarkus runtime extensions. REST Data Panache owns
 standard CRUD, count, OpenAPI and transaction behavior; Queryable replaces
-only the collection `GET` endpoint to add its query language.
+the collection `GET` endpoint to add its query language. Custom resources may
+override further operations.
 
 ## Minimal example
 
@@ -233,6 +234,34 @@ the separate `/count` endpoint or other CRUD operations. Filter conditions are
 application-defined SQL: bind values with named parameters and do not use an
 optional query filter as authorization.
 
+## QueryableResource
+
+Put `@QRs("/api/developers")` on a class directly implementing
+`QueryableResource<Developer, String>` instead of on the entity. The entity
+must have an `@Id` field matching the concrete ID type. Override `create`,
+`update`, `delete`, `get` or `list`, all of which return `Response`. Their
+`QueryableContext<Developer, String>` exposes operation, entity, ID, URI,
+headers and security context. Call `proceed()` at most once to invoke the
+standard operation and lifecycle callbacks. Autonomous overrides and custom
+routes do not automatically invoke CRUD callbacks.
+
+Direct annotated JAX-RS methods take precedence over interface overrides.
+Additional methods can implement multipart uploads or nested routes such as
+`GET /api/teams/{uuid}/developers` querying the scalar team UUID. Resource
+classes can declare listener callbacks themselves. With SmallRye OpenAPI,
+routes are grouped by entity name or explicit resource `@Tag`. Apply security
+and upload validation as appropriate. For examples and limitations see
+https://queryable.dev/docs/quarkus-queryable.html#custom-resources.
+
+The five interface overrides map to `POST /api/developers` (create),
+`PUT /api/developers/{id}` (update), `DELETE /api/developers/{id}` (delete),
+`GET /api/developers/{id}` (get) and `GET /api/developers` (list). The
+`/count` route has no interface override. Calling `proceed()` preserves the
+standard responses and callbacks; an autonomous delete, for example, can
+perform logical deletion in a transaction without dispatching DELETE callbacks.
+`@PreList` executes after the list and count queries, so it cannot change their
+filters. A manual nested query does not automatically apply Queryable filters.
+
 ## REST lifecycle
 
 Implement `QueryableRsListener<T>` in `service.rs`. Callback phases are:
@@ -244,16 +273,18 @@ Implement `QueryableRsListener<T>` in `service.rs`. Callback phases are:
 - Delete: `@PreDelete`, `@PostDelete`.
 
 A callback may accept no argument, the entity, its identifier, `List<T>` for
-`@PostList`, or `QueryableEvent<T>` for operation metadata. The listener entity
-type is inferred from the generic type, including through generic superclasses;
+`@PostList`, or `QueryableEvent<T>` for operation metadata. The selected value
+must be available in the phase: for example `@PreFetch` has an ID, and
+`@PostFetch` runs only for a found entity. The listener entity type is inferred
+from the generic type, including through generic superclasses;
 existing `entityType()` overrides remain supported.
 
 Pre-callbacks can validate or mutate entities before persistence. Throw a
 Jakarta REST exception to reject a create or update with the corresponding
 HTTP status. These are Queryable listener annotations, not JPA lifecycle
-annotations with the same names. Post-callbacks for writes run after commit via
-JTA synchronizations; exceptions are logged and cannot roll back a committed
-transaction.
+annotations with the same names. Post-callbacks run after commit via JTA
+synchronizations when a transaction is active, otherwise immediately;
+exceptions are logged and cannot roll back a committed transaction.
 
 ## Security
 

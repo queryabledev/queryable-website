@@ -11,7 +11,7 @@ release-publishing setup for community Quarkus extensions.
 <dependency>
     <groupId>io.quarkiverse.queryable</groupId>
     <artifactId>quarkus-queryable</artifactId>
-    <version>4.0.4</version>
+    <version>4.0.5</version>
 </dependency>
 ```
 
@@ -25,6 +25,7 @@ release-publishing setup for community Quarkus extensions.
 - [Documentation source: custom Criteria filters](https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/custom-filters.adoc)
 - [Documentation source: Hibernate filters](https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/hibernate-filters.adoc)
 - [Documentation source: REST lifecycle](https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/lifecycle.adoc)
+- [QueryableResource: CRUD overrides and lifecycle](https://queryable.dev/docs/quarkus-queryable.html#custom-resources)
 - [Documentation source: security](https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/security.adoc)
 - [Documentation source: testing](https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/testing.adoc)
 - [Official source repository](https://github.com/quarkiverse/quarkus-queryable)

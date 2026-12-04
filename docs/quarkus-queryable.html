@@ -57,7 +57,7 @@
                 <div class="extension-summary">
                   <strong>For the Quarkus extension</strong>
                   <p>
-                    This guide covers version 4.0.4 of the Quarkus Queryable extension.
+                    This guide covers version 4.0.5 of the Quarkus Queryable extension.
                   </p>
                 </div>
               </div>
@@ -92,6 +92,7 @@
                 <div class="col-md-6">
                   <ul class="extension-links">
                     <li><a href="#lifecycle">REST lifecycle and validation</a></li>
+                    <li><a href="#custom-resources">QueryableResource</a></li>
                     <li><a href="#concurrency">Concurrency and virtual threads</a></li>
                     <li><a href="#security">Security</a></li>
                     <li><a href="#testing">Testing real applications</a></li>
@@ -102,11 +103,11 @@
             </nav>
 
             <h2 id="installation">Installation and first entity</h2>
-            <p>Add version 4.0.4 of the extension to your application:</p>
+            <p>Add version 4.0.5 of the extension to your application:</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
     &lt;groupId&gt;io.quarkiverse.queryable&lt;/groupId&gt;
     &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
-    &lt;version&gt;4.0.4&lt;/version&gt;
+    &lt;version&gt;4.0.5&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
             <p>
               The extension declares its required Quarkus runtime extensions.
@@ -398,6 +399,268 @@ public class Contract extends PanacheEntityBase {
               treat an optional query filter as authorization.
             </p>
 
+            <h2 id="custom-resources">QueryableResource: customizing REST endpoints</h2>
+            <p>
+              <code>QueryableResource&lt;Entity, ID&gt;</code> customizes individual CRUD
+              operations, provides lifecycle callbacks and adds Jakarta REST routes in one
+              resource. Override only what you need; the other standard operations remain.
+            </p>
+            <p>
+              Jump to <a href="#resource-create">create</a>,
+              <a href="#resource-update">update</a>,
+              <a href="#resource-delete">delete</a>,
+              <a href="#resource-get">get</a>, <a href="#resource-list">list</a>,
+              <a href="#resource-lifecycle">lifecycle</a>,
+              <a href="#resource-upload">file upload</a>,
+              <a href="#resource-related">related entities</a> or
+              <a href="#resource-direct">direct route overrides</a>.
+            </p>
+            <h3>Define the entity and resource</h3>
+            <p>
+              The following entity uses a String UUID and a scalar team UUID, without a
+              JPA relationship:
+            </p>
+            <pre><code class="hljs java">@Entity
+public class Developer extends PanacheEntityBase {
+    @Id @UuidGenerator public String uuid;
+    @QLike public String name;
+    @QLike public String surname;
+    @QList public String team_uuid;
+    @QLogicalDelete public boolean active = true;
+}</code></pre>
+            <p>Put <code>@QRs</code> on the resource instead of the entity:</p>
+            <pre><code class="hljs java">@ApplicationScoped
+@QRs("/api/developers")
+@Tag(name = "Developers")
+public class DeveloperResource implements QueryableResource&lt;Developer, String&gt; {
+    // Add only the methods required by your application.
+}</code></pre>
+            <p>
+              The following snippets are independent methods to add inside this class,
+              unless otherwise noted; imports are omitted for clarity. Do not annotate
+              both the entity and its resource. An entity and a path can each be exposed
+              only once. The indexed entity must have an <code>@Id</code> field matching
+              the concrete ID type declared directly on the resource. CDI scope is
+              optional; a class-level <code>@Path</code>, if present, must equal
+              <code>@QRs</code>.
+            </p>
+            <h3>Methods, context and precedence</h3>
+            <pre><code class="hljs java">Response create(Entity entity, QueryableContext&lt;Entity, ID&gt; context);
+Response update(ID id, Entity entity, QueryableContext&lt;Entity, ID&gt; context);
+Response delete(ID id, QueryableContext&lt;Entity, ID&gt; context);
+Response get(ID id, QueryableContext&lt;Entity, ID&gt; context);
+Response list(QueryableContext&lt;Entity, ID&gt; context);</code></pre>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th scope="col">Method</th><th scope="col">HTTP route</th></tr></thead>
+                <tbody>
+                  <tr><td>create</td><td>POST /api/developers</td></tr>
+                  <tr><td>update</td><td>PUT /api/developers/{id}</td></tr>
+                  <tr><td>delete</td><td>DELETE /api/developers/{id}</td></tr>
+                  <tr><td>get</td><td>GET /api/developers/{id}</td></tr>
+                  <tr><td>list</td><td>GET /api/developers</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Each returns <code>Response</code>. The context provides
+              <code>getOperation()</code>, <code>getEntity()</code>, <code>getId()</code>,
+              <code>getUriInfo()</code>, <code>getHeaders()</code> and
+              <code>getSecurityContext()</code>; entity and ID are null when not
+              applicable. <code>proceed()</code> executes the standard operation with its
+              callbacks and returns its response. Call it at most once: a second call
+              throws <code>IllegalStateException</code>. Without it, the override owns
+              the operation and does not automatically invoke CRUD callbacks.
+            </p>
+            <p>
+              A directly declared JAX-RS method for a CRUD route takes precedence over
+              the interface override, which takes precedence over the standard handler.
+              Other paths add endpoints beneath <code>@QRs</code>. The
+              <code>/count</code> route remains available and has no interface override.
+            </p>
+            <h3 id="resource-create">Override create</h3>
+            <pre><code class="hljs java">@Override
+public Response create(Developer developer, QueryableContext&lt;Developer, String&gt; context) {
+    if (developer.name == null || developer.name.isBlank()) {
+        return Response.status(Response.Status.BAD_REQUEST).entity("name is required").build();
+    }
+    developer.name = developer.name.trim();
+    String source = context.getHeaders().getHeaderString("X-Source");
+    Response response = context.proceed();
+    return Response.fromResponse(response)
+            .header("X-Source", source == null ? "unknown" : source).build();
+}</code></pre>
+            <p>The valid <code>POST</code> keeps standard persistence and callbacks, adding a response header.</p>
+            <h3 id="resource-update">Override update</h3>
+            <pre><code class="hljs java">@Override
+public Response update(String id, Developer developer, QueryableContext&lt;Developer, String&gt; context) {
+    if (developer.name == null || developer.name.isBlank()) {
+        return Response.status(Response.Status.BAD_REQUEST).entity("name is required").build();
+    }
+    boolean uppercase = Boolean.parseBoolean(
+            context.getUriInfo().getQueryParameters().getFirst("uppercase"));
+    if (uppercase) developer.name = developer.name.toUpperCase(Locale.ROOT);
+    return context.proceed();
+}</code></pre>
+            <p>
+              <code>PUT /api/developers/{uuid}?uppercase=true</code> transforms the input,
+              then uses standard update, ID consistency checks and callbacks.
+            </p>
+            <h3 id="resource-delete">Override delete</h3>
+            <pre><code class="hljs java">@Inject
+EntityManager entityManager;
+
+@Override
+@Transactional
+public Response delete(String id, QueryableContext&lt;Developer, String&gt; context) {
+    Developer developer = entityManager.find(Developer.class, id);
+    if (developer == null) return Response.status(Response.Status.NOT_FOUND).build();
+    developer.active = false;
+    return Response.noContent().build();
+}</code></pre>
+            <p>
+              This autonomous logical delete replaces physical deletion. It runs in a
+              transaction and does not automatically dispatch Queryable DELETE callbacks.
+              <code>@QLogicalDelete</code> affects collection filtering, not authorization
+              or every other endpoint.
+            </p>
+            <h3 id="resource-get">Override get</h3>
+            <pre><code class="hljs java">@Override
+public Response get(String id, QueryableContext&lt;Developer, String&gt; context) {
+    Response response = context.proceed();
+    return Response.fromResponse(response).header("X-Resource-Type", "developer").build();
+}</code></pre>
+            <p>This keeps the standard response, including 404 for a missing entity, and fetch callbacks.</p>
+            <h3 id="resource-list">Override list</h3>
+            <pre><code class="hljs java">@Override
+public Response list(QueryableContext&lt;Developer, String&gt; context) {
+    Response response = context.proceed();
+    return Response.fromResponse(response).header("X-Resource-Type", "developer-list").build();
+}</code></pre>
+            <p>
+              For <code>GET /api/developers?like.name=ann&amp;startRow=0&amp;pageSize=10</code>,
+              the standard filters, ordering and pagination headers remain available.
+              An autonomous list must implement its own filtering and pagination.
+            </p>
+            <h3 id="resource-lifecycle">REST lifecycle on the resource</h3>
+            <p>
+              A resource is also a <code>QueryableRsListener&lt;Developer&gt;</code>.
+              It can declare callbacks directly, alongside separate listeners for the
+              same entity. Standard operations, including calls to <code>proceed()</code>,
+              dispatch the corresponding callbacks:
+            </p>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th scope="col">Operation</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+                <tbody>
+                  <tr><td>Create</td><td>@PrePersist</td><td>@PostPersist</td></tr>
+                  <tr><td>Update</td><td>@PreUpdate</td><td>@PostUpdate</td></tr>
+                  <tr><td>Delete</td><td>@PreDelete</td><td>@PostDelete</td></tr>
+                  <tr><td>Get</td><td>@PreFetch</td><td>@PostFetch</td></tr>
+                  <tr><td>List</td><td>@PreList</td><td>@PostList</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <pre><code class="hljs java">@PrePersist
+@PreUpdate
+void validate(Developer developer) {
+    if (developer.name == null || developer.name.isBlank())
+        throw new BadRequestException("name is required");
+}
+
+@PreDelete
+void beforeDelete(String id) { /* Application-specific checks. */ }
+
+@PostList
+void afterList(List&lt;Developer&gt; developers) { /* Observe the results. */ }
+
+@Override
+public void onBefore(QueryableEvent&lt;Developer&gt; event) {
+    // Inspect event.operation(), event.entity(), event.id(), etc.
+}</code></pre>
+            <p>
+              <code>onAfter(QueryableEvent&lt;Developer&gt;)</code> is also available.
+              An annotated callback takes no argument or one value available in that
+              phase: entity, ID, list for <code>@PostList</code>, or event. For example,
+              <code>@PreFetch</code> has an ID; <code>@PostFetch</code> requires a found
+              entity. <code>@PreList</code> is dispatched after the queries execute and
+              cannot change their filters. After-callbacks run after commit when a
+              transaction is active, otherwise immediately. Their exceptions are logged
+              and cannot roll back a committed write. Autonomous overrides and custom
+              routes do not automatically dispatch CRUD callbacks.
+            </p>
+            <h3 id="resource-upload">Multipart file upload</h3>
+            <pre><code class="hljs java">@Inject
+DeveloperFileStore fileStore;
+
+@POST
+@Path("/{uuid}/files")
+@Consumes(MediaType.MULTIPART_FORM_DATA)
+@Produces(MediaType.APPLICATION_JSON)
+public Response upload(@PathParam("uuid") String uuid, @RestForm("file") FileUpload file) {
+    if (Developer.findById(uuid) == null)
+        return Response.status(Response.Status.NOT_FOUND).build();
+    if (file == null || file.size() == 0)
+        return Response.status(Response.Status.BAD_REQUEST).build();
+    String fileId = fileStore.store(uuid, file.uploadedFile());
+    return Response.status(Response.Status.CREATED).entity(Map.of("id", fileId)).build();
+}</code></pre>
+            <p>
+              <code>DeveloperFileStore</code> is an application service whose
+              <code>store(String, java.nio.file.Path)</code> method copies the temporary
+              upload to persistent storage. Apply authorization, size limits and content
+              validation. This custom route does not dispatch CRUD callbacks.
+            </p>
+            <h3 id="resource-related">Related developers by team UUID</h3>
+            <p>
+              <code>Team</code> is a JPA entity with a String UUID. Move
+              <code>@QRs("/api/teams")</code> from <code>Team</code> to this separate resource:
+            </p>
+            <pre><code class="hljs java">@ApplicationScoped
+@QRs("/api/teams")
+public class TeamResource implements QueryableResource&lt;Team, String&gt; {
+    @GET
+    @Path("/{uuid}/developers")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response developers(@PathParam("uuid") String teamId) {
+        if (Team.findById(teamId) == null)
+            return Response.status(Response.Status.NOT_FOUND).build();
+        List&lt;Developer&gt; developers = Developer.list(
+                "team_uuid = ?1 and active = true order by surname, uuid", teamId);
+        return Response.ok(developers).build();
+    }
+}</code></pre>
+            <p>
+              The query runs when the route is called; it is not JPA lazy loading and
+              does not automatically apply Queryable collection filters or callbacks.
+              Add authorization and pagination as needed.
+            </p>
+            <h3 id="resource-direct">Override a route with Jakarta REST</h3>
+            <p>This autonomous method is an alternative to the <code>delete</code>
+              interface override above, using the same injected <code>EntityManager</code>:</p>
+            <pre><code class="hljs java">@DELETE
+@Path("/{uuid}")
+@Transactional
+public Response deleteDeveloper(@PathParam("uuid") String uuid, @HeaderParam("X-Reason") String reason) {
+    Developer developer = entityManager.find(Developer.class, uuid);
+    if (developer == null) return Response.status(Response.Status.NOT_FOUND).build();
+    developer.active = false;
+    return Response.noContent().header("X-Reason", reason == null ? "unspecified" : reason).build();
+}</code></pre>
+            <p>
+              It wins over the interface and generated DELETE handlers and does not
+              automatically run Queryable CRUD callbacks. Use <code>proceed()</code>
+              in an interface override to retain the standard behavior.
+            </p>
+            <h3>OpenAPI and security</h3>
+            <p>
+              With SmallRye OpenAPI, generated and custom routes are grouped by entity
+              name or the resource's <code>@Tag</code>. Class and override method
+              security annotations apply to generated endpoints; secure custom endpoints
+              as appropriate. For annotation propagation and limitations, see the
+              <a href="https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/custom-resources.adoc">source chapter</a>.
+            </p>
+
             <h2 id="lifecycle">REST lifecycle and validation</h2>
             <p>
               Place lifecycle behavior in <code>service.rs</code> and implement
@@ -418,7 +681,11 @@ public class Contract extends PanacheEntityBase {
             <p>
               A callback can take no argument, the entity, its identifier,
               <code>List&lt;T&gt;</code> for <code>@PostList</code>, or a
-              <code>QueryableEvent&lt;T&gt;</code>. The listener's entity type is
+              <code>QueryableEvent&lt;T&gt;</code>, provided the value is available in
+              that phase. For example, <code>@PreFetch</code> has an ID, not a loaded
+              entity; <code>@PostFetch</code> runs only if one was found.
+              <code>@PreList</code> runs after the collection and count queries.
+              The listener's entity type is
               inferred from the generic type, including through generic
               superclasses; existing <code>entityType()</code> overrides remain supported.
             </p>
@@ -473,9 +740,9 @@ public class CustomerRsListener implements QueryableRsListener&lt;Customer&gt; {
             </p>
             <p>
               Pre-callbacks can reject or mutate the entity before persistence.
-              Post-callbacks for writes run after commit via JTA synchronizations;
-              their exceptions are logged and cannot roll back an already committed
-              transaction.
+              Post-callbacks run after commit via JTA synchronizations when a
+              transaction is active, otherwise immediately. Their exceptions are
+              logged and cannot roll back an already committed transaction.
             </p>
 
             <h2 id="concurrency">Concurrency and virtual threads</h2>
