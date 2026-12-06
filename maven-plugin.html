@@ -102,10 +102,36 @@
     &lt;plugin&gt;
       &lt;groupId&gt;it.n-ess.queryable&lt;/groupId&gt;
       &lt;artifactId&gt;queryable-maven-plugin&lt;/artifactId&gt;
-      &lt;version&gt;3.0.16&lt;/version&gt;
+      &lt;version&gt;3.0.17&lt;/version&gt;
     &lt;/plugin&gt;
   &lt;/plugins&gt;
 &lt;/build&gt;</code></pre>
+
+            <h2 id="migrate">Migrate to Quarkus Queryable</h2>
+            <p>
+              Since version 3.0.17, the experimental V3 migration goal analyzes
+              legacy services, actions and Hibernate filters without changing files:
+            </p>
+            <pre><code class="hljs bash">./mvnw queryable:migrate</code></pre>
+            <p>To apply supported changes, use a copy or clean version-controlled checkout:</p>
+            <pre><code class="hljs bash">./mvnw queryable:migrate -Dmigrate.apply=true</code></pre>
+            <p>
+              The goal prepares changes before writing, replaces the plugin with
+              the extension, and converts supported filters, routes and lifecycle
+              actions. Unsupported customizations block application; the report
+              explains what requires manual migration. It requires an explicitly
+              declared Quarkus BOM and supports the verified pairs Quarkus 3.40.1
+              with extension 3.18 and Quarkus 4.0.1 with extension 4.0.6.
+              Run the subsequent build as a separate Maven invocation.
+            </p>
+            <p>
+              Review the report, exception mappers and behavior before deployment:
+              native PUT validation order, date boundaries, pagination, routes and
+              custom filters may differ. Not all V3 post-actions are supported.
+              Test against representative data and integrations.
+              See the <a href="https://github.com/n-essio/queryable/blob/main/README.md#migrating-to-the-quarkus-extension">full migration guide</a>
+              for details and limitations.
+            </p>
 
             <h2>Plugin documentation</h2>
             <ul class="extension-links">
