@@ -84,7 +84,7 @@
                 </div>
                 <p class="extension-status">
                   <span class="extension-status-dot" aria-hidden="true"></span>
-                  Version 4.0.5 · Quarkiverse Hub
+                  Version 4.0.6 · Quarkiverse Hub
                 </p>
                 <div class="hero-buttons">
                   <a
@@ -131,11 +131,12 @@
             </div>
 
             <h2>Install</h2>
-            <p>Add Quarkus Queryable 4.0.5 to your Maven application:</p>
+            <p>Add Quarkus Queryable 4.0.6 to your Maven application:</p>
+            <p>As of December 6, 2026, 4.0.6 is still being published to Maven Central. Use 4.0.5 until it becomes available; programmatic Hibernate filters require 4.0.6.</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
     &lt;groupId&gt;io.quarkiverse.queryable&lt;/groupId&gt;
     &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
-    &lt;version&gt;4.0.5&lt;/version&gt;
+    &lt;version&gt;4.0.6&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
             <p>Applications also select their JDBC driver and JSON extension:</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
@@ -156,6 +157,7 @@
               <li>Combine supported filters with <a href="/docs/quarkus-queryable.html#or-filters"><code>or.*</code></a>, including repeated values and custom Criteria filters.</li>
               <li>Use <a href="/docs/quarkus-queryable.html#query-options"><code>EXECUTE_ALWAYS</code> and <code>WITHOUT_PARAMETERS</code></a> for fixed conditions and parameterless Hibernate filters.</li>
               <li>Connect REST parameters to existing Hibernate filters, including SQL subqueries, with <code>@QFilter</code>.</li>
+              <li>Activate Hibernate filters programmatically from <a href="/docs/quarkus-queryable.html#resource-hibernate-filter">resource overrides</a> or <a href="/docs/quarkus-queryable.html#contributor-hibernate-filter">filter contributors</a>.</li>
               <li>Infer the entity type from <code>QueryableFilter&lt;T&gt;</code> and <code>QueryableRsListener&lt;T&gt;</code>.</li>
               <li>Validate creates and updates in lifecycle callbacks using REST exceptions.</li>
             </ul>

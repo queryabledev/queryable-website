@@ -7,11 +7,14 @@ editable REST Java source files.
 
 The website's Maven installation coordinates are:
 
+As of December 6, 2026, version 4.0.6 is still being published to Maven Central.
+Use 4.0.5 until it becomes available; programmatic Hibernate filters require 4.0.6.
+
 ```xml
 <dependency>
     <groupId>io.quarkiverse.queryable</groupId>
     <artifactId>quarkus-queryable</artifactId>
-    <version>4.0.5</version>
+    <version>4.0.6</version>
 </dependency>
 ```
 
@@ -233,6 +236,19 @@ Queryable applies the filter independently to the collection query and its
 the separate `/count` endpoint or other CRUD operations. Filter conditions are
 application-defined SQL: bind values with named parameters and do not use an
 optional query filter as authorization.
+
+Programmatic `context.filter(name, parameters)` registers an existing Hibernate
+filter declared on the entity. It is available on both `QueryableContext`
+for a list override (before `proceed()`) and `QueryableFilterContext` in a
+contributor. Parameters may include nonempty collections of the Hibernate
+parameter's element type. The filter applies to both the results and filtered
+`listSize`, and is disabled after each query even on failure. Duplicate
+contributions, simultaneous activation through `@QFilter`, and filters
+already enabled on the session are rejected.
+
+For identity-based restrictions, require authentication rather than silently
+skipping the filter for anonymous users. Collection filters do not secure the
+separate `/count` endpoint or other CRUD operations.
 
 ## QueryableResource
 
