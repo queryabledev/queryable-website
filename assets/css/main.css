@@ -1006,6 +1006,19 @@ table td {
   margin-top: 0;
 }
 
+.extension-reading .section-anchor {
+  margin-left: 0.25em;
+  color: #53687a;
+  font-size: 0.75em;
+  text-decoration: none;
+}
+
+.extension-reading .section-anchor:hover,
+.extension-reading .section-anchor:focus-visible {
+  color: #1f2b36;
+  text-decoration: underline;
+}
+
 .extension-reading > p,
 .extension-reading > ul,
 .extension-reading > ol {

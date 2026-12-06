@@ -102,7 +102,7 @@
               </div>
             </nav>
 
-            <h2 id="installation">Installation and first entity</h2>
+            <h2 id="installation">Installation and first entity <a class="section-anchor" href="#installation" aria-label="Link to Installation and first entity">#</a></h2>
             <p>Add version 4.0.6 of the extension to your application:</p>
             <p>As of December 6, 2026, 4.0.6 is still being published to Maven Central. Use 4.0.5 until it becomes available; programmatic Hibernate filters require 4.0.6.</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
@@ -147,7 +147,7 @@ public class Developer extends PanacheEntityBase {
 GET /api/developers?obj.team_uuid=&lt;uuid&gt;
 GET /api/developers?obj.active=false</code></pre>
 
-            <h2 id="filters">Built-in query filters</h2>
+            <h2 id="filters">Built-in query filters <a class="section-anchor" href="#filters" aria-label="Link to Built-in query filters">#</a></h2>
             <p>
               Queryable annotations are read by Jandex during Quarkus augmentation
               and produce Criteria API predicates at runtime.
@@ -169,7 +169,7 @@ GET /api/developers?obj.active=false</code></pre>
                 </tbody>
               </table>
             </div>
-            <h3>Equality and comparisons</h3>
+            <h3 id="equality-and-comparisons">Equality and comparisons <a class="section-anchor" href="#equality-and-comparisons" aria-label="Link to Equality and comparisons">#</a></h3>
             <p>
               <code>@Q</code> uses <code>obj.&lt;field&gt;</code> for equality and
               <code>not.&lt;field&gt;</code> for inequality. Range operators are
@@ -189,7 +189,7 @@ GET /products?efrom.price=10&amp;to.price=20</code></pre>
               <code>to</code> as inclusive. Use <code>efrom</code> and
               <code>eto</code> to retain that behavior.
             </p>
-            <h3>String filters</h3>
+            <h3 id="string-filters">String filters <a class="section-anchor" href="#string-filters" aria-label="Link to String filters">#</a></h3>
             <p>
               <code>@QLike</code> provides
               <code>like.&lt;field&gt;</code> (contains),
@@ -207,7 +207,7 @@ GET /products?efrom.price=10&amp;to.price=20</code></pre>
               end with <code>llike.&lt;field&gt;</code>. Both are case-insensitive
               and support the <code>name</code> and <code>prefix</code> attributes.
             </p>
-            <h3 id="class-filters">Class-level filters and collections</h3>
+            <h3 id="class-filters">Class-level filters and collections <a class="section-anchor" href="#class-filters" aria-label="Link to Class-level filters and collections">#</a></h3>
             <p>
               Use <code>@Q</code> on an entity to expose equality filters for
               supported persistent scalar fields and <code>@ElementCollection</code>
@@ -241,7 +241,7 @@ public class Product extends PanacheEntity {
               be searchable. Query filters are not authorization.
             </p>
 
-            <h3 id="date-ranges">java.util.Date ranges</h3>
+            <h3 id="date-ranges">java.util.Date ranges <a class="section-anchor" href="#date-ranges" aria-label="Link to java.util.Date ranges">#</a></h3>
             <p>
               <code>@Q</code> supports equality and ranges on
               <code>java.util.Date</code>. A date without a time represents a UTC
@@ -259,7 +259,7 @@ public class Product extends PanacheEntity {
               <code>dd/MM/yyyy, HH:mm[:ss]</code> are interpreted in UTC.
               Invalid dates return HTTP 400; URL-encode plus signs and spaces.
             </p>
-            <h3 id="or-filters">Combining filters with OR</h3>
+            <h3 id="or-filters">Combining filters with OR <a class="section-anchor" href="#or-filters" aria-label="Link to Combining filters with OR">#</a></h3>
             <p>
               Prefix supported filter parameters with <code>or.</code> to put them
               in a single OR group. A parameter can be repeated, and different
@@ -283,7 +283,7 @@ GET /customers?or.obj.name=Alice&amp;or.like.surname=rossi</code></pre>
               <code>listSize</code> use the same filters; the separate
               <code>/count</code> endpoint does not.
             </p>
-            <h3 id="query-options">Query options</h3>
+            <h3 id="query-options">Query options <a class="section-anchor" href="#query-options" aria-label="Link to Query options">#</a></h3>
             <p>
               <code>QOption.EXECUTE_ALWAYS</code> applies a fixed
               <code>condition</code> on <code>@Q</code> (typed equality) or
@@ -315,7 +315,7 @@ public String customerName;</code></pre>
               and <code>@QNotNil</code> are ignored. Filters are not authorization.
             </p>
 
-            <h2 id="custom-filters">Custom filters</h2>
+            <h2 id="custom-filters">Custom filters <a class="section-anchor" href="#custom-filters" aria-label="Link to Custom filters">#</a></h2>
             <p>
               Place custom filters in <code>service.filters</code> and implement
               <code>QueryableFilter&lt;T&gt;</code>:
@@ -351,7 +351,7 @@ public class DeveloperFilter implements QueryableFilter&lt;Developer&gt; {
               subqueries directly; use an application-defined Hibernate filter for
               SQL subqueries.
             </p>
-            <h3 id="contributor-hibernate-filter">Programmatic Hibernate filters</h3>
+            <h3 id="contributor-hibernate-filter">Programmatic Hibernate filters <a class="section-anchor" href="#contributor-hibernate-filter" aria-label="Link to Programmatic Hibernate filters">#</a></h3>
             <p>
               A contributor can also register an existing Hibernate filter declared
               on the entity with <code>@FilterDef</code> and <code>@Filter</code>:
@@ -376,7 +376,7 @@ public class WidgetFilter implements QueryableFilter&lt;Widget&gt; {
               authorization filter for anonymous users.
             </p>
 
-            <h2 id="hibernate-filters">Hibernate filters and SQL subqueries</h2>
+            <h2 id="hibernate-filters">Hibernate filters and SQL subqueries <a class="section-anchor" href="#hibernate-filters" aria-label="Link to Hibernate filters and SQL subqueries">#</a></h2>
             <p>
               Use <code>@QFilter</code> to connect a REST query parameter to an
               existing Hibernate <code>@FilterDef</code> and <code>@Filter</code>.
@@ -424,7 +424,7 @@ public class Contract extends PanacheEntityBase {
               treat an optional query filter as authorization.
             </p>
 
-            <h2 id="custom-resources">QueryableResource: customizing REST endpoints</h2>
+            <h2 id="custom-resources">QueryableResource: customizing REST endpoints <a class="section-anchor" href="#custom-resources" aria-label="Link to QueryableResource: customizing REST endpoints">#</a></h2>
             <p>
               <code>QueryableResource&lt;Entity, ID&gt;</code> customizes individual CRUD
               operations, provides lifecycle callbacks and adds Jakarta REST routes in one
@@ -440,7 +440,7 @@ public class Contract extends PanacheEntityBase {
               <a href="#resource-related">related entities</a> or
               <a href="#resource-direct">direct route overrides</a>.
             </p>
-            <h3>Define the entity and resource</h3>
+            <h3 id="resource-definition">Define the entity and resource <a class="section-anchor" href="#resource-definition" aria-label="Link to Define the entity and resource">#</a></h3>
             <p>
               The following entity uses a String UUID and a scalar team UUID, without a
               JPA relationship:
@@ -469,7 +469,7 @@ public class DeveloperResource implements QueryableResource&lt;Developer, String
               optional; a class-level <code>@Path</code>, if present, must equal
               <code>@QRs</code>.
             </p>
-            <h3>Methods, context and precedence</h3>
+            <h3 id="resource-methods">Methods, context and precedence <a class="section-anchor" href="#resource-methods" aria-label="Link to Methods, context and precedence">#</a></h3>
             <pre><code class="hljs java">Response create(Entity entity, QueryableContext&lt;Entity, ID&gt; context);
 Response update(ID id, Entity entity, QueryableContext&lt;Entity, ID&gt; context);
 Response delete(ID id, QueryableContext&lt;Entity, ID&gt; context);
@@ -503,7 +503,7 @@ Response list(QueryableContext&lt;Entity, ID&gt; context);</code></pre>
               Other paths add endpoints beneath <code>@QRs</code>. The
               <code>/count</code> route remains available and has no interface override.
             </p>
-            <h3 id="resource-create">Override create</h3>
+            <h3 id="resource-create">Override create <a class="section-anchor" href="#resource-create" aria-label="Link to Override create">#</a></h3>
             <pre><code class="hljs java">@Override
 public Response create(Developer developer, QueryableContext&lt;Developer, String&gt; context) {
     if (developer.name == null || developer.name.isBlank()) {
@@ -516,7 +516,7 @@ public Response create(Developer developer, QueryableContext&lt;Developer, Strin
             .header("X-Source", source == null ? "unknown" : source).build();
 }</code></pre>
             <p>The valid <code>POST</code> keeps standard persistence and callbacks, adding a response header.</p>
-            <h3 id="resource-update">Override update</h3>
+            <h3 id="resource-update">Override update <a class="section-anchor" href="#resource-update" aria-label="Link to Override update">#</a></h3>
             <pre><code class="hljs java">@Override
 public Response update(String id, Developer developer, QueryableContext&lt;Developer, String&gt; context) {
     if (developer.name == null || developer.name.isBlank()) {
@@ -531,7 +531,7 @@ public Response update(String id, Developer developer, QueryableContext&lt;Devel
               <code>PUT /api/developers/{uuid}?uppercase=true</code> transforms the input,
               then uses standard update, ID consistency checks and callbacks.
             </p>
-            <h3 id="resource-delete">Override delete</h3>
+            <h3 id="resource-delete">Override delete <a class="section-anchor" href="#resource-delete" aria-label="Link to Override delete">#</a></h3>
             <pre><code class="hljs java">@Inject
 EntityManager entityManager;
 
@@ -549,14 +549,14 @@ public Response delete(String id, QueryableContext&lt;Developer, String&gt; cont
               <code>@QLogicalDelete</code> affects collection filtering, not authorization
               or every other endpoint.
             </p>
-            <h3 id="resource-get">Override get</h3>
+            <h3 id="resource-get">Override get <a class="section-anchor" href="#resource-get" aria-label="Link to Override get">#</a></h3>
             <pre><code class="hljs java">@Override
 public Response get(String id, QueryableContext&lt;Developer, String&gt; context) {
     Response response = context.proceed();
     return Response.fromResponse(response).header("X-Resource-Type", "developer").build();
 }</code></pre>
             <p>This keeps the standard response, including 404 for a missing entity, and fetch callbacks.</p>
-            <h3 id="resource-list">Override list</h3>
+            <h3 id="resource-list">Override list <a class="section-anchor" href="#resource-list" aria-label="Link to Override list">#</a></h3>
             <pre><code class="hljs java">@Override
 public Response list(QueryableContext&lt;Developer, String&gt; context) {
     Response response = context.proceed();
@@ -567,7 +567,7 @@ public Response list(QueryableContext&lt;Developer, String&gt; context) {
               the standard filters, ordering and pagination headers remain available.
               An autonomous list must implement its own filtering and pagination.
             </p>
-            <h3 id="resource-hibernate-filter">Add Hibernate filters programmatically</h3>
+            <h3 id="resource-hibernate-filter">Add Hibernate filters programmatically <a class="section-anchor" href="#resource-hibernate-filter" aria-label="Link to Add Hibernate filters programmatically">#</a></h3>
             <p>
               If <code>Widget</code> declares the Hibernate filter
               <code>Widget.owner.visible</code> with a String <code>owner</code>
@@ -605,7 +605,7 @@ public Response list(QueryableContext&lt;Widget, String&gt; context) {
               <code>/count</code> endpoint or other CRUD routes. Enforce authorization
               separately for all routes that expose data.
             </p>
-            <h3 id="resource-lifecycle">REST lifecycle on the resource</h3>
+            <h3 id="resource-lifecycle">REST lifecycle on the resource <a class="section-anchor" href="#resource-lifecycle" aria-label="Link to REST lifecycle on the resource">#</a></h3>
             <p>
               A resource is also a <code>QueryableRsListener&lt;Developer&gt;</code>.
               It can declare callbacks directly, alongside separate listeners for the
@@ -652,7 +652,7 @@ public void onBefore(QueryableEvent&lt;Developer&gt; event) {
               and cannot roll back a committed write. Autonomous overrides and custom
               routes do not automatically dispatch CRUD callbacks.
             </p>
-            <h3 id="resource-upload">Multipart file upload</h3>
+            <h3 id="resource-upload">Multipart file upload <a class="section-anchor" href="#resource-upload" aria-label="Link to Multipart file upload">#</a></h3>
             <pre><code class="hljs java">@Inject
 DeveloperFileStore fileStore;
 
@@ -674,7 +674,7 @@ public Response upload(@PathParam("uuid") String uuid, @RestForm("file") FileUpl
               upload to persistent storage. Apply authorization, size limits and content
               validation. This custom route does not dispatch CRUD callbacks.
             </p>
-            <h3 id="resource-related">Related developers by team UUID</h3>
+            <h3 id="resource-related">Related developers by team UUID <a class="section-anchor" href="#resource-related" aria-label="Link to Related developers by team UUID">#</a></h3>
             <p>
               <code>Team</code> is a JPA entity with a String UUID. Move
               <code>@QRs("/api/teams")</code> from <code>Team</code> to this separate resource:
@@ -698,7 +698,7 @@ public class TeamResource implements QueryableResource&lt;Team, String&gt; {
               does not automatically apply Queryable collection filters or callbacks.
               Add authorization and pagination as needed.
             </p>
-            <h3 id="resource-direct">Override a route with Jakarta REST</h3>
+            <h3 id="resource-direct">Override a route with Jakarta REST <a class="section-anchor" href="#resource-direct" aria-label="Link to Override a route with Jakarta REST">#</a></h3>
             <p>This autonomous method is an alternative to the <code>delete</code>
               interface override above, using the same injected <code>EntityManager</code>:</p>
             <pre><code class="hljs java">@DELETE
@@ -715,7 +715,7 @@ public Response deleteDeveloper(@PathParam("uuid") String uuid, @HeaderParam("X-
               automatically run Queryable CRUD callbacks. Use <code>proceed()</code>
               in an interface override to retain the standard behavior.
             </p>
-            <h3>OpenAPI and security</h3>
+            <h3 id="resource-openapi-security">OpenAPI and security <a class="section-anchor" href="#resource-openapi-security" aria-label="Link to OpenAPI and security">#</a></h3>
             <p>
               With SmallRye OpenAPI, generated and custom routes are grouped by entity
               name or the resource's <code>@Tag</code>. Class and override method
@@ -724,7 +724,7 @@ public Response deleteDeveloper(@PathParam("uuid") String uuid, @HeaderParam("X-
               <a href="https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/custom-resources.adoc">source chapter</a>.
             </p>
 
-            <h2 id="lifecycle">REST lifecycle and validation</h2>
+            <h2 id="lifecycle">REST lifecycle and validation <a class="section-anchor" href="#lifecycle" aria-label="Link to REST lifecycle and validation">#</a></h2>
             <p>
               Place lifecycle behavior in <code>service.rs</code> and implement
               <code>QueryableRsListener&lt;T&gt;</code>.
@@ -752,7 +752,7 @@ public Response deleteDeveloper(@PathParam("uuid") String uuid, @HeaderParam("X-
               inferred from the generic type, including through generic
               superclasses; existing <code>entityType()</code> overrides remain supported.
             </p>
-            <h3>Audit fields</h3>
+            <h3 id="audit-fields">Audit fields <a class="section-anchor" href="#audit-fields" aria-label="Link to Audit fields">#</a></h3>
             <pre><code class="hljs java">@ApplicationScoped
 public class DeveloperRsListener implements QueryableRsListener&lt;Developer&gt; {
     @Inject
@@ -773,7 +773,7 @@ public class DeveloperRsListener implements QueryableRsListener&lt;Developer&gt;
         developer.updateUser = identity.getPrincipal().getName();
     }
 }</code></pre>
-            <h3>Validate before create or update</h3>
+            <h3 id="validate-before-create-or-update">Validate before create or update <a class="section-anchor" href="#validate-before-create-or-update" aria-label="Link to Validate before create or update">#</a></h3>
             <p>
               Use the Queryable listener annotations, not JPA annotations with the
               same names. Throw a Jakarta REST exception to reject invalid input
@@ -808,7 +808,7 @@ public class CustomerRsListener implements QueryableRsListener&lt;Customer&gt; {
               logged and cannot roll back an already committed transaction.
             </p>
 
-            <h2 id="concurrency">Concurrency and virtual threads</h2>
+            <h2 id="concurrency">Concurrency and virtual threads <a class="section-anchor" href="#concurrency" aria-label="Link to Concurrency and virtual threads">#</a></h2>
             <p>
               Generated endpoints can handle concurrent requests. Queryable keeps
               query parameters and predicates local to each invocation. Quarkus
@@ -832,7 +832,7 @@ public class CustomerRsListener implements QueryableRsListener&lt;Customer&gt; {
             </p>
             <p><a href="https://quarkus.io/guides/rest-virtual-threads/#use-virtual-threads-for-every-endpoint">Quarkus REST virtual thread guide</a></p>
 
-            <h2 id="security">Security</h2>
+            <h2 id="security">Security <a class="section-anchor" href="#security" aria-label="Link to Security">#</a></h2>
             <p>
               Queryable does not introduce a separate authorization system. Use
               Quarkus HTTP policies for both CRUD endpoints and the collection endpoint:
@@ -848,7 +848,7 @@ quarkus.http.auth.permission.developers-list.policy=authenticated</code></pre>
               permission policies, OIDC/JWT or your application's security extension.
             </p>
 
-            <h2 id="testing">Testing real applications</h2>
+            <h2 id="testing">Testing real applications <a class="section-anchor" href="#testing" aria-label="Link to Testing real applications">#</a></h2>
             <p>
               The repository includes an integration application exercising REST,
               filters, CDI hooks, OpenAPI, security and post-commit behavior:
@@ -873,7 +873,7 @@ mvn -f consumer-tests/pom.xml test</code></pre>
               describes the intended supported-version matrix and future Ecosystem CI.
             </p>
 
-            <h2 id="resources">Tutorial and source documentation</h2>
+            <h2 id="resources">Tutorial and source documentation <a class="section-anchor" href="#resources" aria-label="Link to Tutorial and source documentation">#</a></h2>
             <p>
               Explore the <a href="https://github.com/queryabledev/quarkus-queryable-tutorial">Quarkus Queryable tutorial project</a>
               for an example application, or consult the
