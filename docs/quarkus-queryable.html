@@ -57,7 +57,7 @@
                 <div class="extension-summary">
                   <strong>For the Quarkus extension</strong>
                   <p>
-                    This guide covers version 4.0.6 of the Quarkus Queryable extension.
+                    This guide covers version 4.0.7 of the Quarkus Queryable extension.
                   </p>
                 </div>
               </div>
@@ -83,6 +83,7 @@
                   <ul class="extension-links">
                     <li><a href="#installation">Installation and first entity</a></li>
                     <li><a href="#filters">Built-in query filters</a></li>
+                    <li><a href="#list-filters">List filters</a></li>
                     <li><a href="#class-filters">Class-level filters and collections</a></li>
                     <li><a href="#date-ranges">Date ranges</a></li>
                     <li><a href="#custom-filters">Custom filters</a></li>
@@ -103,13 +104,14 @@
             </nav>
 
             <h2 id="installation">Installation and first entity <a class="section-anchor" href="#installation" aria-label="Link to Installation and first entity">#</a></h2>
-            <p>Add version 4.0.6 of the extension to your application:</p>
-            <p>As of December 6, 2026, 4.0.6 is still being published to Maven Central. Use 4.0.5 until it becomes available; programmatic Hibernate filters require 4.0.6.</p>
+            <p>Add version 4.0.7 of the extension to your application:</p>
+            <p>Versions 4.0.7 and 3.19 are being published to Maven Central. Until they are available, use 4.0.6 or 3.18; the new range and list aliases require 4.0.7 or 3.19.</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
     &lt;groupId&gt;io.quarkiverse.queryable&lt;/groupId&gt;
     &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
-    &lt;version&gt;4.0.6&lt;/version&gt;
+    &lt;version&gt;4.0.7&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
+            <p>For Quarkus 3, use the 3.19 release line; 4.0.7 was tested with Quarkus 4.0.2.</p>
             <p>
               The extension declares its required Quarkus runtime extensions.
               Applications must still select a JDBC driver and JSON provider,
@@ -145,6 +147,8 @@ public class Developer extends PanacheEntityBase {
             </p>
             <pre><code class="hljs">GET /api/developers?like.surname=pi
 GET /api/developers?obj.team_uuid=&lt;uuid&gt;
+GET /api/developers?obj.uuid=&lt;uuid1&gt;,&lt;uuid2&gt;
+GET /api/developers?in.uuid=&lt;uuid1&gt;,&lt;uuid2&gt;
 GET /api/developers?obj.active=false</code></pre>
 
             <h2 id="filters">Built-in query filters <a class="section-anchor" href="#filters" aria-label="Link to Built-in query filters">#</a></h2>
@@ -160,7 +164,7 @@ GET /api/developers?obj.active=false</code></pre>
                   <tr><td><code>@QLike</code></td><td><code>like.&lt;field&gt;</code></td><td>Case-insensitive substring, negation, and empty/non-empty checks.</td></tr>
                   <tr><td><code>@QRLike</code></td><td><code>rlike.&lt;field&gt;</code></td><td>Case-insensitive starts with.</td></tr>
                   <tr><td><code>@QLLike</code></td><td><code>llike.&lt;field&gt;</code></td><td>Case-insensitive ends with.</td></tr>
-                  <tr><td><code>@QList</code></td><td><code>obj.&lt;field&gt;</code></td><td>Comma-separated <code>IN</code>.</td></tr>
+                  <tr><td><code>@QList</code></td><td><code>obj.&lt;field&gt;</code>, <code>in.&lt;field&gt;</code></td><td>Comma-separated <code>IN</code>.</td></tr>
                   <tr><td><code>@QLikeList</code></td><td><code>like.&lt;field&gt;</code></td><td>OR of comma-separated substring predicates.</td></tr>
                   <tr><td><code>@QNil</code></td><td><code>nil.&lt;field&gt;</code></td><td><code>IS NOT NULL</code>, preserving Queryable legacy semantics.</td></tr>
                   <tr><td><code>@QNotNil</code></td><td><code>notNil.&lt;field&gt;</code></td><td><code>IS NULL</code>, preserving Queryable legacy semantics.</td></tr>
@@ -172,7 +176,7 @@ GET /api/developers?obj.active=false</code></pre>
             <h3 id="equality-and-comparisons">Equality and comparisons <a class="section-anchor" href="#equality-and-comparisons" aria-label="Link to Equality and comparisons">#</a></h3>
             <p>
               <code>@Q</code> uses <code>obj.&lt;field&gt;</code> for equality and
-              <code>not.&lt;field&gt;</code> for inequality. Range operators are
+              <code>not.&lt;field&gt;</code> or <code>ne.&lt;field&gt;</code> for inequality. Range operators are
               <code>from</code>/<code>gt</code> (&gt;),
               <code>efrom</code>/<code>gte</code> (&gt;=),
               <code>to</code>/<code>lt</code> (&lt;), and
@@ -183,11 +187,47 @@ GET /api/developers?obj.active=false</code></pre>
             </p>
             <pre><code class="hljs">GET /products?obj.status=published
 GET /products?not.status=archived
-GET /products?efrom.price=10&amp;to.price=20</code></pre>
+GET /products?ne.status=archived
+GET /products?efrom.price=10&amp;to.price=20
+GET /products?range.price=10,20
+GET /products?erange.price=10,20</code></pre>
+            <p>
+              <code>range</code> applies exclusive lower and upper bounds, like
+              <code>from</code> and <code>to</code>; <code>erange</code> applies
+              inclusive bounds, like <code>efrom</code> and <code>eto</code>.
+              Both require exactly two non-empty comma-separated values. For
+              date-time formats containing commas, use separate bound parameters.
+              In an OR group, each range is one alternative containing both bounds.
+            </p>
             <p>
               Earlier Queryable versions treated <code>from</code> and
               <code>to</code> as inclusive. Use <code>efrom</code> and
               <code>eto</code> to retain that behavior.
+            </p>
+            <h3 id="list-filters">List filters <a class="section-anchor" href="#list-filters" aria-label="Link to List filters">#</a></h3>
+            <p>
+              <code>@QList</code> on a scalar field matches any comma-separated
+              value with an <code>IN</code> predicate. Values are trimmed and
+              converted to the field type; empty entries are ignored.
+            </p>
+            <pre><code class="hljs java">@QList
+public String uuid;
+
+@QList(name = "countries", prefix = "values")
+public String country;</code></pre>
+            <pre><code class="hljs">GET /api/developers?obj.uuid=id1,id2
+GET /api/developers?in.uuid=id1,id2
+GET /api/customers?values.countries=IT,FR
+GET /api/customers?in.countries=IT,FR</code></pre>
+            <p>
+              The first two requests are equivalent. The <code>name</code>
+              attribute changes both parameter names; <code>prefix</code> changes
+              only the primary name. Do not combine both aliases, including their
+              <code>or.</code> forms, in one request. For example,
+              <code>?or.in.uuid=id1,id2&amp;or.like.surname=rossi</code> matches
+              either identifier or a matching surname. An empty OR list returns
+              HTTP 400. <code>@QList</code> differs from <code>@Q</code> membership
+              on an <code>@ElementCollection</code>.
             </p>
             <h3 id="string-filters">String filters <a class="section-anchor" href="#string-filters" aria-label="Link to String filters">#</a></h3>
             <p>
@@ -227,7 +267,7 @@ public class Product extends PanacheEntity {
 }</code></pre>
             <p>
               <code>GET /products?obj.name=Book&amp;obj.tags=java</code> tests
-              equality and membership; <code>not.tags=java</code> tests
+              equality and membership; <code>not.tags=java</code> or <code>ne.tags=java</code> tests
               non-membership. Field-level <code>@Q</code> can also enable
               membership; supported basic element types include enums. Collections
               work with OR alternatives but not ranges, and collection counts do

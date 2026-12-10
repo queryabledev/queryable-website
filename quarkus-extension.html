@@ -84,7 +84,7 @@
                 </div>
                 <p class="extension-status">
                   <span class="extension-status-dot" aria-hidden="true"></span>
-                  Version 4.0.6 · Quarkiverse Hub
+                  Version 4.0.7 · Quarkiverse Hub
                 </p>
                 <div class="hero-buttons">
                   <a
@@ -131,12 +131,12 @@
             </div>
 
             <h2>Install</h2>
-            <p>Add Quarkus Queryable 4.0.6 to your Maven application:</p>
-            <p>As of December 6, 2026, 4.0.6 is still being published to Maven Central. Use 4.0.5 until it becomes available; programmatic Hibernate filters require 4.0.6.</p>
+            <p>Add Quarkus Queryable 4.0.7 to your Maven application:</p>
+            <p>Versions 4.0.7 and 3.19 are being published to Maven Central. Until they are available, use 4.0.6 or 3.18; the new range and list aliases require 4.0.7 or 3.19.</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
     &lt;groupId&gt;io.quarkiverse.queryable&lt;/groupId&gt;
     &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
-    &lt;version&gt;4.0.6&lt;/version&gt;
+    &lt;version&gt;4.0.7&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
             <p>Applications also select their JDBC driver and JSON extension:</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
@@ -154,6 +154,7 @@
               <li>Use request context, <code>proceed()</code> and lifecycle callbacks in the resource.</li>
               <li>Use <a href="/docs/quarkus-queryable.html#class-filters"><code>@Q</code> on classes</a> and filter element collections by membership.</li>
               <li>Filter <a href="/docs/quarkus-queryable.html#date-ranges"><code>java.util.Date</code> ranges</a> with inclusive UTC day boundaries.</li>
+              <li>Use <a href="/docs/quarkus-queryable.html#equality-and-comparisons"><code>range</code>, <code>erange</code> and <code>ne</code></a>, and <a href="/docs/quarkus-queryable.html#list-filters"><code>in</code> lists</a>.</li>
               <li>Combine supported filters with <a href="/docs/quarkus-queryable.html#or-filters"><code>or.*</code></a>, including repeated values and custom Criteria filters.</li>
               <li>Use <a href="/docs/quarkus-queryable.html#query-options"><code>EXECUTE_ALWAYS</code> and <code>WITHOUT_PARAMETERS</code></a> for fixed conditions and parameterless Hibernate filters.</li>
               <li>Connect REST parameters to existing Hibernate filters, including SQL subqueries, with <code>@QFilter</code>.</li>
@@ -194,6 +195,7 @@ public class Developer extends PanacheEntityBase {
               <code>GET /api/developers/count</code>
               <code>GET /api/developers?like.surname=pi</code>
               <code>GET /api/developers?obj.team_uuid=&lt;uuid&gt;</code>
+              <code>GET /api/developers?in.uuid=&lt;uuid1&gt;,&lt;uuid2&gt;</code>
             </div>
           </div>
         </section>
