@@ -320,6 +320,16 @@ GET /assets?range.createdAt=2026-01-01T00:00:00,2027-01-01T00:00:00</code></pre>
               <code>efrom.createdAt=2026-03-10&amp;eto.createdAt=2026-03-10</code>
               to include the full day. Equality uses the start of the UTC day.
             </p>
+            <pre><code class="hljs java">@Temporal(TemporalType.TIMESTAMP)
+@Q
+public Date createdAt;</code></pre>
+            <pre><code class="hljs">GET /assets?erange.createdAt=2026-01-01,2026-12-31
+GET /assets?range.createdAt=2026-01-01T00:00:00Z,2027-01-01T00:00:00Z</code></pre>
+            <p>
+              The first request includes both UTC boundary days; the second
+              excludes the exact instants. With date-only bounds,
+              <code>range</code> excludes both entire UTC boundary days.
+            </p>
             <p>
               ISO date-times with offsets are exact instants. ISO local date-times
               and the legacy formats <code>yyyy-MM-dd HH:mm[:ss]</code>,
