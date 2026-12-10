@@ -374,7 +374,20 @@ GET /customers?or.obj.name=Alice&amp;or.like.surname=rossi</code></pre>
 public State state;
 
 @QLike(condition = "ACME", options = QOption.EXECUTE_ALWAYS)
-public String customerName;</code></pre>
+public String customerName;
+
+@Q(condition = "2026-01-01", options = QOption.EXECUTE_ALWAYS)
+public LocalDate createdOn;</code></pre>
+            <pre><code class="hljs">GET /operations
+GET /operations?obj.state=CLOSED
+GET /operations?erange.createdOn=2026-01-01,2026-12-31
+GET /operations?like.customerName=other</code></pre>
+            <p>
+              Every request still requires state <code>OPEN</code>, a customer
+              name containing <code>ACME</code> and the exact date
+              <code>2026-01-01</code>. Those request parameters are ignored,
+              including the range; they do not override the fixed conditions.
+            </p>
             <p>
               <code>QOption.WITHOUT_PARAMETERS</code> activates an existing
               Hibernate filter when its query parameter is present, regardless of
@@ -386,8 +399,12 @@ public String customerName;</code></pre>
 @Filter(name = "Contract.current", condition = "archived = false")
 @QFilter(name = "Contract.current", queryParam = "only.current",
     options = QOption.WITHOUT_PARAMETERS)</code></pre>
+            <pre><code class="hljs">GET /contracts
+GET /contracts?only.current
+GET /contracts?only.current=false</code></pre>
             <p>
-              <code>GET /contracts?only.current</code> activates the filter.
+              The first request does not activate the Hibernate filter; the
+              other two do, even with value <code>false</code>.
               Other option combinations are unsupported; options on
               <code>@QList</code>, <code>@QLikeList</code>, <code>@QNil</code>
               and <code>@QNotNil</code> are ignored. Filters are not authorization.
