@@ -85,6 +85,7 @@
                     <li><a href="#filters">Built-in query filters</a></li>
                     <li><a href="#list-filters">List filters</a></li>
                     <li><a href="#class-filters">Class-level filters and collections</a></li>
+                    <li><a href="#ordering">Ordering results</a></li>
                     <li><a href="#date-ranges">Date ranges</a></li>
                     <li><a href="#custom-filters">Custom filters</a></li>
                     <li><a href="#hibernate-filters">Hibernate filters and SQL subqueries</a></li>
@@ -105,7 +106,6 @@
 
             <h2 id="installation">Installation and first entity <a class="section-anchor" href="#installation" aria-label="Link to Installation and first entity">#</a></h2>
             <p>Add version 4.0.7 of the extension to your application:</p>
-            <p>Versions 4.0.7 and 3.19 are being published to Maven Central. Until they are available, use 4.0.6 or 3.18; the new range and list aliases require 4.0.7 or 3.19.</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
     &lt;groupId&gt;io.quarkiverse.queryable&lt;/groupId&gt;
     &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
@@ -281,7 +281,35 @@ public class Product extends PanacheEntity {
               be searchable. Query filters are not authorization.
             </p>
 
-            <h3 id="date-ranges">java.util.Date ranges <a class="section-anchor" href="#date-ranges" aria-label="Link to java.util.Date ranges">#</a></h3>
+            <h3 id="ordering">Ordering results <a class="section-anchor" href="#ordering" aria-label="Link to Ordering results">#</a></h3>
+            <p>Use <code>@QOrderBy</code> on an entity for a default collection order:</p>
+            <pre><code class="hljs java">@Entity
+@QRs("/api/developers")
+@QOrderBy("surname asc,name asc")
+public class Developer extends PanacheEntity {
+    public String name;
+    public String surname;
+}</code></pre>
+            <p>
+              Java field names are comma-separated; <code>asc</code> is the
+              default direction and <code>desc</code> reverses it. A non-blank
+              <code>orderBy</code> query parameter replaces the entire default,
+              before pagination. Use a unique tie-breaker such as <code>id</code>
+              for stable pagination; without either order no default is specified.
+            </p>
+            <pre><code class="hljs">GET /api/developers?orderBy=name%20desc
+GET /api/developers?orderBy=surname%20asc,id%20asc&amp;pageSize=10</code></pre>
+
+            <h3 id="date-ranges">Date ranges <a class="section-anchor" href="#date-ranges" aria-label="Link to Date ranges">#</a></h3>
+            <p>
+              <code>@Q</code> supports ranges on <code>LocalDate</code> and
+              <code>LocalDateTime</code> as well as <code>java.util.Date</code>.
+              <code>LocalDate</code> accepts ISO dates; <code>LocalDateTime</code>
+              requires an ISO local date-time with a <code>T</code>, without an
+              offset. These types do not expand date-only values to UTC days.
+            </p>
+            <pre><code class="hljs">GET /assets?erange.createdOn=2026-01-01,2026-12-31
+GET /assets?range.createdAt=2026-01-01T00:00:00,2027-01-01T00:00:00</code></pre>
             <p>
               <code>@Q</code> supports equality and ranges on
               <code>java.util.Date</code>. A date without a time represents a UTC
