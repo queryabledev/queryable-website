@@ -33,6 +33,9 @@
                 <li class="nav-item"><a class="nav-link" href="https://github.com/quarkiverse/quarkus-queryable">GitHub</a></li>
               </ul>
             </div>
+            <a class="github-org-link" href="https://github.com/queryabledev" aria-label="Queryable organization on GitHub">
+              <img src="/assets/images/github-mark.svg" alt="" />
+            </a>
           </nav>
         </div>
       </header>
@@ -82,6 +85,7 @@
                 <div class="col-md-6">
                   <ul class="extension-links">
                     <li><a href="#installation">Installation and first entity</a></li>
+                    <li><a href="#multimodule">Multimodule applications</a></li>
                     <li><a href="#filters">Built-in query filters</a></li>
                     <li><a href="#list-filters">List filters</a></li>
                     <li><a href="#class-filters">Class-level filters and collections</a></li>
@@ -150,6 +154,33 @@ GET /api/developers?obj.team_uuid=&lt;uuid&gt;
 GET /api/developers?obj.uuid=&lt;uuid1&gt;,&lt;uuid2&gt;
 GET /api/developers?in.uuid=&lt;uuid1&gt;,&lt;uuid2&gt;
 GET /api/developers?obj.active=false</code></pre>
+
+            <h2 id="multimodule">Multimodule applications <a class="section-anchor" href="#multimodule" aria-label="Link to Multimodule applications">#</a></h2>
+            <p>
+              Entities can be distributed across Maven modules. The Quarkus application
+              must depend on those modules, and each must be visible to Quarkus indexing
+              and Hibernate ORM. Queryable discovers <code>@QRs</code> in the combined
+              Quarkus index; an unindexed module may not have its resources generated.
+            </p>
+            <p>For example, index two dependencies without a Jandex index in the application's configuration:</p>
+            <pre><code class="hljs properties">quarkus.index-dependency.catalog.group-id=org.acme
+quarkus.index-dependency.catalog.artifact-id=catalog-model
+quarkus.index-dependency.billing.group-id=org.acme
+quarkus.index-dependency.billing.artifact-id=billing-model</code></pre>
+            <p>
+              Entity modules need the Queryable dependency to compile annotations such
+              as <code>@QRs</code> and <code>@QLike</code>. Each <code>@QRs</code> path
+              must be unique across the application. If
+              <code>quarkus.hibernate-orm.packages</code> is configured, include the
+              entity packages from all modules in the appropriate persistence unit.
+            </p>
+            <p>
+              A JVM consumer test verifies creation, retrieval, filtered collections and
+              counts for an application entity and entities in two indexed Maven modules.
+              It passes with Queryable 3.19 on Quarkus 3.40.1 and Queryable 4.0.7 on
+              Quarkus 4.0.2, using H2. Native mode and other databases were not tested
+              for this layout.
+            </p>
 
             <h2 id="filters">Built-in query filters <a class="section-anchor" href="#filters" aria-label="Link to Built-in query filters">#</a></h2>
             <p>

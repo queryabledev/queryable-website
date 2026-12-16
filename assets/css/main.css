@@ -647,6 +647,60 @@ body {
   padding: 10px 0px;
 }
 
+.github-org-link {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+}
+.github-org-link img {
+  width: 24px;
+  height: 24px;
+}
+.github-org-link:hover {
+  opacity: 0.8;
+}
+.github-org-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 991.98px) {
+  .header .navbar-toggler {
+    order: 1;
+    margin-left: auto;
+  }
+  .header .navbar-collapse {
+    order: 3;
+  }
+}
+@media (max-width: 575.98px) {
+  .header .brand img {
+    width: min(200px, 36vw);
+  }
+}
+@media (min-width: 992px) {
+  .header .navbar-collapse {
+    order: 1;
+  }
+}
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .header .brand img {
+    width: 160px;
+  }
+  .header .nav-item a {
+    margin-right: 5px;
+    font-size: 0.75em;
+    white-space: nowrap;
+  }
+  .header .navbar-nav .nav-link {
+    padding-left: 0.35rem;
+    padding-right: 0.35rem;
+  }
+}
+
 .nav-link {
   color: #fff !important;
 }
