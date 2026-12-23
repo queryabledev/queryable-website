@@ -60,7 +60,7 @@
                 <div class="extension-summary">
                   <strong>For the Quarkus extension</strong>
                   <p>
-                    This guide covers version 4.0.7 of the Quarkus Queryable extension.
+                    For Quarkus 4, use Queryable 4.0.8. For Quarkus 3, use the 3.20 release line.
                   </p>
                 </div>
               </div>
@@ -87,6 +87,7 @@
                     <li><a href="#installation">Installation and first entity</a></li>
                     <li><a href="#multimodule">Multimodule applications</a></li>
                     <li><a href="#filters">Built-in query filters</a></li>
+                    <li><a href="#collection-projections">Collection projections</a></li>
                     <li><a href="#list-filters">List filters</a></li>
                     <li><a href="#class-filters">Class-level filters and collections</a></li>
                     <li><a href="#ordering">Ordering results</a></li>
@@ -109,13 +110,13 @@
             </nav>
 
             <h2 id="installation">Installation and first entity <a class="section-anchor" href="#installation" aria-label="Link to Installation and first entity">#</a></h2>
-            <p>Add version 4.0.7 of the extension to your application:</p>
+            <p>Add version 4.0.8 of the extension to your Quarkus 4 application:</p>
             <pre><code class="hljs xml">&lt;dependency&gt;
     &lt;groupId&gt;io.quarkiverse.queryable&lt;/groupId&gt;
     &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
-    &lt;version&gt;4.0.7&lt;/version&gt;
+    &lt;version&gt;4.0.8&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
-            <p>For Quarkus 3, use the 3.19 release line; 4.0.7 was tested with Quarkus 4.0.2.</p>
+            <p>For Quarkus 3, use the 3.20 release line.</p>
             <p>
               The extension declares its required Quarkus runtime extensions.
               Applications must still select a JDBC driver and JSON provider,
@@ -177,7 +178,7 @@ quarkus.index-dependency.billing.artifact-id=billing-model</code></pre>
             <p>
               A JVM consumer test verifies creation, retrieval, filtered collections and
               counts for an application entity and entities in two indexed Maven modules.
-              It passes with Queryable 3.19 on Quarkus 3.40.1 and Queryable 4.0.7 on
+              It passes with Queryable 3.20 on Quarkus 3.40.1 and Queryable 4.0.8 on
               Quarkus 4.0.2, using H2. Native mode and other databases were not tested
               for this layout.
             </p>
@@ -204,6 +205,23 @@ quarkus.index-dependency.billing.artifact-id=billing-model</code></pre>
                 </tbody>
               </table>
             </div>
+            <h3 id="collection-projections">Projecting collection fields <a class="section-anchor" href="#collection-projections" aria-label="Link to Projecting collection fields">#</a></h3>
+            <p>
+              Add <code>fields</code> to a collection request to return only the
+              selected persistent entity properties. Each item in the response
+              contains the requested fields in the order specified; filtering,
+              ordering, pagination and <code>listSize</code> are unchanged.
+              This applies to collection responses, not individual-record GETs.
+              Unknown or empty field names return HTTP 400.
+            </p>
+            <pre><code class="hljs">GET /api/developers?fields=name,surname,age</code></pre>
+            <pre><code class="hljs json">[
+  {
+    "name": "Ada",
+    "surname": "Lovelace",
+    "age": 36
+  }
+]</code></pre>
             <h3 id="equality-and-comparisons">Equality and comparisons <a class="section-anchor" href="#equality-and-comparisons" aria-label="Link to Equality and comparisons">#</a></h3>
             <p>
               <code>@Q</code> uses <code>obj.&lt;field&gt;</code> for equality and
