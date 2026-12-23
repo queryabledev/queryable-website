@@ -95,6 +95,7 @@
                     <li><a href="#date-ranges">Date ranges</a></li>
                     <li><a href="#custom-filters">Custom filters</a></li>
                     <li><a href="#hibernate-filters">Hibernate filters and SQL subqueries</a></li>
+                    <li><a href="#subselect-entities">Hibernate Subselect entities</a></li>
                   </ul>
                 </div>
                 <div class="col-md-6">
@@ -569,6 +570,58 @@ public class Contract extends PanacheEntityBase {
               treat an optional query filter as authorization.
             </p>
 
+            <h2 id="subselect-entities">Hibernate Subselect entities <a class="section-anchor" href="#subselect-entities" aria-label="Link to Hibernate Subselect entities">#</a></h2>
+            <p>
+              Queryable annotations work on Hibernate entities mapped with
+              <code>@Subselect</code>. Hibernate treats the subquery as the
+              entity's table, and Queryable builds Criteria predicates against
+              the mapped properties in the same way as for a regular table.
+              Use this mapping for read models such as aggregated balances.
+            </p>
+            <pre><code class="hljs java">@Entity
+@Immutable
+@Subselect("""
+    select j.id as journal_id, j.name as name, sum(e.amount) as balance
+    from journals j join ledger_entries e on e.journal_id = j.id
+    group by j.id, j.name""")
+@Synchronize({"journals", "ledger_entries"})
+@QOrderBy("name asc")
+public class JournalBalance extends PanacheEntityBase {
+
+    @Id
+    @Column(name = "journal_id")
+    @QList
+    public Long journalId;
+
+    @QLike
+    public String name;
+
+    @Q
+    public BigDecimal balance;
+}</code></pre>
+            <p>
+              Map every selected column to an entity property. Subquery aliases
+              must match Hibernate's physical column names; with Quarkus default
+              naming, <code>journalId</code> maps to <code>journal_id</code>.
+              Use the real table names in the SQL and in <code>@Synchronize</code>.
+              Declare an <code>@Id</code> that uniquely identifies each subquery row.
+            </p>
+            <pre><code class="hljs">GET /api/journal-balances?like.name=cas
+GET /api/journal-balances?efrom.balance=20
+GET /api/journal-balances?in.journalId=1,2
+GET /api/journal-balances?fields=name,balance
+GET /api/journal-balances/1
+GET /api/journal-balances/count</code></pre>
+            <p>
+              <code>@QRs</code> still generates <code>POST</code>, <code>PUT</code>
+              and <code>DELETE</code>. Those operations persist through Hibernate
+              and fail for an <code>@Immutable</code> <code>@Subselect</code>
+              mapping unless custom SQL is provided. Expose the entity through a
+              <code>QueryableResource&lt;JournalBalance, Long&gt;</code> and reject
+              writes with HTTP 405. Collection filters, <code>GET /{id}</code>
+              and <code>/count</code> remain available.
+            </p>
+
             <h2 id="custom-resources">QueryableResource: customizing REST endpoints <a class="section-anchor" href="#custom-resources" aria-label="Link to QueryableResource: customizing REST endpoints">#</a></h2>
             <p>
               <code>QueryableResource&lt;Entity, ID&gt;</code> customizes individual CRUD
@@ -996,7 +1049,8 @@ quarkus.http.auth.permission.developers-list.policy=authenticated</code></pre>
             <h2 id="testing">Testing real applications <a class="section-anchor" href="#testing" aria-label="Link to Testing real applications">#</a></h2>
             <p>
               The repository includes an integration application exercising REST,
-              filters, CDI hooks, OpenAPI, security and post-commit behavior:
+              filters, CDI hooks, OpenAPI, security, post-commit behavior and
+              Hibernate <code>@Subselect</code> entities:
             </p>
             <pre><code class="hljs bash">mvn clean install</code></pre>
             <p>

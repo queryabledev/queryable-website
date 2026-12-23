@@ -237,6 +237,20 @@ the separate `/count` endpoint or other CRUD operations. Filter conditions are
 application-defined SQL: bind values with named parameters and do not use an
 optional query filter as authorization.
 
+## Hibernate Subselect entities
+
+Queryable annotations work on Hibernate entities mapped with `@Subselect`.
+Hibernate treats the subquery as the entity's table, and Queryable builds
+Criteria predicates against the mapped properties. Map every selected column
+to an entity property, match subquery aliases to Hibernate physical column
+names, use real table names in the SQL and in `@Synchronize`, and declare an
+`@Id` for each subquery row.
+
+`@QRs` still generates `POST`, `PUT` and `DELETE`. Those writes fail for an
+`@Immutable` `@Subselect` mapping unless custom SQL is provided. Expose the
+entity through a `QueryableResource` and reject writes with HTTP 405.
+Collection filters, `GET /{id}` and `/count` remain available.
+
 Programmatic `context.filter(name, parameters)` registers an existing Hibernate
 filter declared on the entity. It is available on both `QueryableContext`
 for a list override (before `proceed()`) and `QueryableFilterContext` in a

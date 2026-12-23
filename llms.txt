@@ -27,6 +27,8 @@ Use 4.0.5 until it becomes available; programmatic Hibernate filters require 4.0
 - [Documentation source: query filters](https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/filters.adoc)
 - [Documentation source: custom Criteria filters](https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/custom-filters.adoc)
 - [Documentation source: Hibernate filters](https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/hibernate-filters.adoc)
+- [Documentation source: Hibernate Subselect entities](https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/subselect-entities.adoc)
+- [Hibernate Subselect entities](https://queryable.dev/docs/quarkus-queryable.html#subselect-entities)
 - [Documentation source: REST lifecycle](https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/lifecycle.adoc)
 - [QueryableResource: CRUD overrides and lifecycle](https://queryable.dev/docs/quarkus-queryable.html#custom-resources)
 - [Documentation source: security](https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/security.adoc)
