@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quarkus QEEX · Queryable</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="docs.js" defer></script>
+  <script src="navigation.js" defer></script>
+  <link rel="canonical" href="https://queryable.dev/qeex.html">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script defer src="/assets/js/analytics.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><img src="logo.svg" alt="Queryable"></a>
+  <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-navigation">
+    <span aria-hidden="true"></span>
+  </button>
+  <nav id="main-navigation" aria-label="Main navigation">
+    <a href="features.html">Features</a>
+    <a href="index.html#playground">Playground</a>
+    <a href="docs.html">Docs</a>
+    <a href="tutorials.html">Tutorials</a>
+    <a href="qeex.html" aria-current="page">QEEX</a>
+    <a href="maven-plugin.html">Old Plugin</a>
+    <a href="contacts.html">Contacts</a>
+    <a class="header-github" href="https://github.com/quarkiverse/quarkus-queryable" aria-label="Queryable on GitHub" target="_blank" rel="noopener noreferrer"><img src="github-mark.svg" alt="" width="20" height="20"></a>
+  </nav>
+</header>
+<main class="frame docs-layout">
+  <div class="docs-intro">
+    <p class="label">QUARKIVERSE EXTENSION</p>
+    <h1>Quarkus QEEX</h1>
+    <p class="lead">Define REST errors in typed Java catalogs with stable IDs, HTTP statuses, and translatable message templates.</p>
+    <a class="secondary" href="https://github.com/quarkiverse/quarkus-qeex" target="_blank" rel="noopener noreferrer">QEEX repository ↗</a><br>
+    <a class="secondary" href="https://docs.quarkiverse.io/quarkus-qeex/dev/" target="_blank" rel="noopener noreferrer">Official QEEX Docs ↗</a>
+  </div>
+  <section class="docs-topics" aria-label="QEEX documentation">
+    <details name="qeex-topic" id="latest-stable-release">
+      <summary>Latest stable release</summary>
+      <div class="topic-content">
+<p>QEEX <strong>1.2.0</strong> is the first stable release under the Quarkiverse coordinates. <a href="https://github.com/quarkiverse/quarkus-qeex/releases/tag/1.2.0" target="_blank" rel="noopener noreferrer">GitHub release</a> · <a href="https://central.sonatype.com/artifact/io.quarkiverse.qeex/quarkus-qeex/1.2.0" target="_blank" rel="noopener noreferrer">Maven Central</a></p>
+      </div>
+    </details>
+    <details name="qeex-topic" id="add-qeex-to-a-quarkus-4-project" open>
+      <summary>Add QEEX to a Quarkus 4 project</summary>
+      <div class="topic-content">
+<p>The examples use Java 21 and Quarkus 4.0.2.1. Keep your application&#x27;s Quarkus BOM and Maven plugin, then add the dependency to your <code>pom.xml</code>.</p>
+<pre><code class="language-xml">&lt;dependency&gt;
+    &lt;groupId&gt;io.quarkiverse.qeex&lt;/groupId&gt;
+    &lt;artifactId&gt;quarkus-qeex&lt;/artifactId&gt;
+    &lt;version&gt;1.2.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+<h3 id="1-define-a-catalog">1. Define a catalog</h3>
+<p>Create <code>src/main/java/org/acme/shop/CustomerErrors.java</code>.</p>
+<pre><code class="language-java">package org.acme.shop;
+
+import io.quarkiverse.qeex.annotations.QeexExceptionBundle;
+import io.quarkiverse.qeex.annotations.QeexMessage;
+import io.quarkiverse.qeex.exceptions.QeexWebException;
+
+@QeexExceptionBundle(project = &quot;SHOP&quot;, language = &quot;en&quot;)
+public interface CustomerErrors {
+    @QeexMessage(id = 101, code = 404, message = &quot;Customer %s not found&quot;)
+    QeexWebException customerNotFound(String code);
+
+    @QeexMessage(id = 102, code = 409, message = &quot;Customer %s is already assigned to account %s&quot;)
+    QeexWebException customerAlreadyAssigned(String code, String account);
+}</code></pre>
+<p>Method arguments fill the template in order using Java&#x27;s <code>String.format</code> syntax. For example, <code>customerAlreadyAssigned(&quot;C001&quot;, &quot;A002&quot;)</code> produces <code>Customer C001 is already assigned to account A002</code>.</p>
+<p>Choose explicit IDs for errors consumed by clients. Automatically assigned IDs start at the bundle&#x27;s <code>id + 1</code> (101 by default) and skip explicit IDs. The build rejects duplicate explicit IDs within a bundle. Set an explicit HTTP status for each public error because an omitted method status defaults to 500.</p>
+<h3 id="2-inject-and-use-the-catalog">2. Inject and use the catalog</h3>
+<p>Create <code>src/main/java/org/acme/shop/CustomerResource.java</code>. These demo endpoints deliberately exercise the error paths. In an application, invoke the corresponding catalog method when a lookup or business rule fails.</p>
+<pre><code class="language-java">package org.acme.shop;
+
+import io.quarkiverse.qeex.exceptions.QeexWebException;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.core.Response;
+
+@Path(&quot;/customers&quot;)
+public class CustomerResource {
+    @Inject
+    CustomerErrors errors;
+
+    @GET
+    @Path(&quot;/{code}&quot;)
+    public void find(@PathParam(&quot;code&quot;) String code) throws QeexWebException {
+        throw errors.customerNotFound(code);
+    }
+
+    @GET
+    @Path(&quot;/{code}/assignment&quot;)
+    public Response assignment(@PathParam(&quot;code&quot;) String code) {
+        return errors.customerAlreadyAssigned(code, &quot;A002&quot;).toResponse();
+    }
+}</code></pre>
+<p>Throwing a QEEX exception lets Quarkus map it to an HTTP response. Calling <code>toResponse()</code> builds the same response directly and also works inside a <code>catch</code> block.</p>
+<h3 id="3-run-the-application-and-call-the-endpoints">3. Run the application and call the endpoints</h3>
+<p>Run these commands from the application directory, using another terminal for the HTTP requests.</p>
+<pre><code class="language-bash">mvn quarkus:dev</code></pre>
+<pre><code class="language-bash">curl -i http://localhost:8080/customers/C001
+curl -i http://localhost:8080/customers/C001/assignment</code></pre>
+<p>The first request returns HTTP 404 with the following JSON body. The second returns HTTP 409 with error ID <code>102</code> and the assignment message.</p>
+<pre><code class="language-json">{
+  &quot;projectName&quot;: &quot;SHOP&quot;,
+  &quot;id&quot;: 101,
+  &quot;code&quot;: 404,
+  &quot;message&quot;: &quot;Customer C001 not found&quot;,
+  &quot;language&quot;: &quot;en&quot;
+}</code></pre>
+      </div>
+    </details>
+    <details name="qeex-topic" id="use-qeex-with-quarkus-34021">
+      <summary>Use QEEX with Quarkus 3.40.2.1</summary>
+      <div class="topic-content">
+<p>The same QEEX artifact is tested on Quarkus 3.40.2.1 and 4.0.2.1 with Java 21 in JVM mode. Keep your application&#x27;s Quarkus BOM and use the QEEX dependency shown above. QEEX supplies its Jackson dependency transitively.</p>
+      </div>
+    </details>
+    <details name="qeex-topic" id="build-and-run-in-native-mode">
+      <summary>Build and run in native mode</summary>
+      <div class="topic-content">
+<p>QEEX 1.0.0 passed seven HTTP checks on each of <strong>Quarkus 4.0.1</strong> and <strong>Quarkus 3.40.1</strong>. Both executables were built and tested on Linux ARM64 using Docker and Mandrel 25. The checks covered QEEX JSON, RFC 9457 Problem Details, headers, translations, and localized dates and decimals. That historical Quarkus 3.40.1 test used an explicit Jackson 3.1.8 dependency.</p>
+<p>List the locales your application uses in <code>src/main/resources/application.properties</code> before building the executable.</p>
+<pre><code class="language-properties">quarkus.locales=en,it,fr</code></pre>
+<p>With only the build host&#x27;s default locale included, both test applications could select the Italian message template but still formatted its date and amount using English conventions. Including the supported locales at build time produced the expected Italian output, such as <code>1.234,50</code> and <code>06 dicembre 2026</code>. <a href="https://quarkus.io/guides/all-config#quarkus-core_quarkus-locales" target="_blank" rel="noopener noreferrer">Quarkus locale configuration</a></p>
+<p>Run this command from your Quarkus application to reproduce the container build.</p>
+<pre><code class="language-bash">mvn package -Dquarkus.native.enabled=true -Dquarkus.native.container-build=true \
+  -Dquarkus.native.builder-image=quay.io/quarkus/ubi9-quarkus-mandrel-builder-image:jdk-25</code></pre>
+<p>The command creates a Linux executable under <code>target/</code>. Run it on a compatible Linux system or container. <a href="https://quarkus.io/guides/building-native-image/" target="_blank" rel="noopener noreferrer">Quarkus native build guide</a></p>
+      </div>
+    </details>
+    <details name="qeex-topic" id="serve-errors-in-multiple-languages">
+      <summary>Serve errors in multiple languages</summary>
+      <div class="topic-content">
+<p>Add translated templates by error ID in <code>src/main/resources/application.properties</code>. Keep the method arguments available in each template. For languages that need a different argument order, Java&#x27;s indexed placeholders such as <code>%2$s</code> and <code>%1$s</code> can reorder them.</p>
+<pre><code class="language-properties">qeex.messages[0].id=101
+qeex.messages[0].language.it=Cliente %s non trovato
+qeex.messages[0].language.fr=Client %s introuvable</code></pre>
+<p>QEEX first tries the custom <code>language</code> header, then the weighted preferences in <code>Accept-Language</code>. If neither matches, QEEX uses the bundle language. For a bundle that omits its language, <code>qeex.default.language</code> supplies the fallback.</p>
+<pre><code class="language-bash"># Use the Italian template
+curl -i -H &#x27;Accept-Language: it&#x27; http://localhost:8080/customers/C001
+
+# Try German first, then use the French template for fr-CA
+curl -i -H &#x27;Accept-Language: de, fr-CA;q=0.9, en;q=0.5&#x27; \
+  http://localhost:8080/customers/C001
+
+# Prefer the custom header and return Italian
+curl -i -H &#x27;language: it&#x27; -H &#x27;Accept-Language: fr&#x27; \
+  http://localhost:8080/customers/C001</code></pre>
+<p>The first request still returns HTTP 404 with ID <code>101</code>. Its body contains <code>&quot;message&quot;:&quot;Cliente C001 non trovato&quot;</code> and <code>&quot;language&quot;:&quot;it&quot;</code>. Language selection is scoped to the current request.</p>
+<h3 id="format-dates-and-decimal-amounts">Format dates and decimal amounts</h3>
+<p>QEEX passes the selected language to Java&#x27;s formatter. A template can format <code>LocalDate</code> and <code>BigDecimal</code> arguments directly. For example, add this method to the English catalog and import <code>java.time.LocalDate</code> and <code>java.math.BigDecimal</code>.</p>
+<pre><code class="language-java">@QeexMessage(id = 104, code = 409, message = &quot;Payment of %2$,.2f due on %1$tB %1$te, %1$tY&quot;)
+QeexWebException paymentDue(LocalDate dueDate, BigDecimal amount);</code></pre>
+<p>Add the Italian translation under an available index in <code>application.properties</code>.</p>
+<pre><code class="language-properties">qeex.messages[2].id=104
+qeex.messages[2].language.it=Pagamento di %2$,.2f in scadenza il %1$td %1$tB %1$tY</code></pre>
+<p>Call <code>errors.paymentDue(LocalDate.of(2026, 12, 6), new BigDecimal(&quot;1234.50&quot;))</code>. Both locales return HTTP 409 with ID <code>104</code>.</p>
+<div class="table-responsive"><table><thead><tr><th scope="col">Language</th><th scope="col">Message</th></tr></thead><tbody><tr><td><code>en</code></td><td>Payment of 1,234.50 due on December 6, 2026</td></tr><tr><td><code>it</code></td><td>Pagamento di 1.234,50 in scadenza il 06 dicembre 2026</td></tr></tbody></table></div>
+<p><code>%2$,.2f</code> formats the second argument with grouping and two decimal places. <code>%1$tB</code> uses the full month name of the first argument. Each translation specifies its own date order. <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Formatter.html" target="_blank" rel="noopener noreferrer">Java Formatter reference</a>.</p>
+      </div>
+    </details>
+    <details name="qeex-topic" id="override-errors-in-applicationproperties">
+      <summary>Override errors in application.properties</summary>
+      <div class="topic-content">
+<p>This example replaces the translation-only entry from the previous section. The first entry changes the status and wording for error <code>101</code>. The second changes just the wording for error <code>102</code>.</p>
+<pre><code class="language-properties">qeex.project=SHOP_PUBLIC
+
+qeex.messages[0].id=101
+qeex.messages[0].code=410
+qeex.messages[0].message=Customer %s is no longer available
+qeex.messages[0].language.it=Cliente %s non più disponibile
+qeex.messages[0].language.fr=Le client %s n’est plus disponible
+
+qeex.messages[1].id=102
+qeex.messages[1].message=Customer %s already belongs to account %s</code></pre>
+<pre><code class="language-bash">curl -i -H &#x27;Accept-Language: it&#x27; http://localhost:8080/customers/C001</code></pre>
+<p>The response now uses HTTP 410, <code>projectName</code> is <code>SHOP_PUBLIC</code>, and the message is <code>Cliente C001 non più disponibile</code>. The ID is still <code>101</code>. The assignment endpoint keeps HTTP 409 because its configuration only supplies a <code>message</code>. The list index, such as <code>[0]</code>, identifies a configuration entry. Its <code>id</code> selects the error, so use one entry per ID across your application.</p>
+<h3 id="configure-unexpected-errors">Configure unexpected errors</h3>
+<p>QEEX supplies a fallback mapper for exceptions that reach it without a more specific mapper. Its default payload uses the application name (or <code>qeex.project</code> when configured), ID 100, HTTP 500, the message <code>Unexpected application error</code>, and language <code>en</code>. The application can override those fields.</p>
+<pre><code class="language-properties">qeex.default.id=900
+qeex.default.code=500
+qeex.default.message=Something went wrong while processing the request
+qeex.default.language=en</code></pre>
+<p>A bundle that omits its language can also use <code>qeex.default.language</code> for its catalog messages.</p>
+      </div>
+    </details>
+    <details name="qeex-topic" id="return-rfc-9457-problem-details">
+      <summary>Return RFC 9457 Problem Details</summary>
+      <div class="topic-content">
+<p>QEEX takes a declarative approach to Problem Details. Define the response with an annotation on a catalog method and let the generated bean produce RFC 9457-compatible JSON. <a href="https://datatracker.ietf.org/doc/html/rfc9457" target="_blank" rel="noopener noreferrer">RFC 9457 on the IETF Datatracker</a></p>
+<p>For developers who prefer constructing problems through a builder API, the Quarkiverse extension offers <code>HttpProblem.builder()</code>. <a href="https://github.com/quarkiverse/quarkus-http-problem" target="_blank" rel="noopener noreferrer">quarkus-http-problem</a></p>
+<p>The catalog method annotation determines the format whether you throw the exception, call <code>toResponse()</code>, or call <code>toJson()</code> directly.</p>
+<ul><li><code>@QeexMessage</code> produces the original QEEX JSON format.</li><li><code>@QeexProblemJson</code> produces RFC 9457 Problem Details. The method can declare <code>QeexProblemException</code> explicitly. Catalog methods that declare the shared return type <code>QeexWebException</code> continue to work.</li></ul>
+<p>A catalog can contain methods that use either annotation. Import <code>@QeexProblemJson</code> from <code>io.quarkiverse.qeex.annotations</code> and <code>QeexProblemException</code> from <code>io.quarkiverse.qeex.exceptions</code>.</p>
+<pre><code class="language-java">@QeexProblemJson(
+    id = 105,
+    type = &quot;https://api.example.com/problems/bad-hello&quot;,
+    status = 400,
+    title = &quot;Bad hello request&quot;,
+    detail = &quot;Invalid greeting: %s&quot;
+)
+QeexProblemException badHello(String greeting);</code></pre>
+<p>The HTTP response uses <code>application/problem+json</code>. Its <code>status</code> matches the HTTP status, and <code>detail</code> supports the same formatting as a QEEX message. The <code>id</code> identifies the entry for configuration overrides. Clients identify the problem type using <code>type</code>. If omitted, <code>type</code> defaults to <code>about:blank</code> and QEEX uses the HTTP status phrase when a title is available from the standard status table. Use <code>instance</code> to identify a specific occurrence. Omitted values for <code>detail</code> and <code>instance</code> are left out of the response.</p>
+<p>Configure Problem Details separately from <code>qeex.messages</code>. The available override fields are <code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code>, and <code>instance</code>. Use a stable <code>type</code> URI to preserve client compatibility. The <code>language.&lt;tag&gt;.title</code> and <code>language.&lt;tag&gt;.detail</code> fields select translated text. Use <code>extensions.&lt;name&gt;</code> to add string values to the JSON object.</p>
+<pre><code class="language-properties">qeex.problems[0].id=105
+qeex.problems[0].status=422
+qeex.problems[0].language.it.title=Saluto non valido
+qeex.problems[0].language.it.detail=Il saluto &quot;%s&quot; non è valido
+qeex.problems[0].extensions.hello=world</code></pre>
+<p>With <code>Accept-Language: it</code>, the response for <code>badHello(&quot;world&quot;)</code> uses HTTP 422 and <code>Content-Language: it</code>.</p>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;https://api.example.com/problems/bad-hello&quot;,
+  &quot;title&quot;: &quot;Saluto non valido&quot;,
+  &quot;status&quot;: 422,
+  &quot;detail&quot;: &quot;Il saluto \&quot;world\&quot; non è valido&quot;,
+  &quot;language&quot;: &quot;it&quot;,
+  &quot;hello&quot;: &quot;world&quot;
+}</code></pre>
+<p>Problem Details responses carry <code>Content-Language</code>. The response also includes the JSON <code>language</code> field when the problem has templates for more than one language.</p>
+<h3 id="throw-a-problem-from-an-endpoint">Throw a problem from an endpoint</h3>
+<p>An endpoint can declare <code>throws Exception</code>. Quarkus selects the mapper using the actual exception instance, and <code>@QeexProblemJson</code> still determines the response format.</p>
+<pre><code class="language-java">@GET
+@Path(&quot;/hello&quot;)
+public void hello() throws Exception {
+    throw errors.badHello(&quot;world&quot;);
+}</code></pre>
+<p>This returns <code>application/problem+json</code> with HTTP 400 from the catalog annotation. With the override for error ID <code>105</code> shown above, the HTTP status and the JSON <code>status</code> field are both 422.</p>
+<p>The Java <code>throws</code> clause alone does not tell OpenAPI which catalog method supplies the error or which status and media type it returns.</p>
+<h3 id="try-it-in-the-integration-test-app">Try it in the integration test app</h3>
+<p>The demo catalog declares two <code>@QeexProblemJson</code> methods. The resource throws the first error and returns the second with <code>toResponse()</code>. <a href="https://github.com/quarkiverse/quarkus-qeex/blob/main/integration-tests/src/main/java/io/quarkiverse/qeex/exceptions/DemoErrors.java" target="_blank" rel="noopener noreferrer">DemoErrors.java</a> · <a href="https://github.com/quarkiverse/quarkus-qeex/blob/main/integration-tests/src/main/java/io/quarkiverse/qeex/service/rs/DemoResource.java" target="_blank" rel="noopener noreferrer">DemoResource.java</a></p>
+<p>Build and start the demo from the repository root.</p>
+<pre><code class="language-bash">mvn verify
+java -jar integration-tests/target/quarkus-app/quarkus-run.jar</code></pre>
+<p>In another terminal, try both response paths.</p>
+<pre><code class="language-bash">curl -i -H &#x27;Accept-Language: en&#x27; http://localhost:8080/errors/hello
+curl -i http://localhost:8080/errors/missing-greeting</code></pre>
+<p>The first request returns HTTP 422 with an English translation, an occurrence URI, and the <code>hello</code> extension member. Its catalog method declares HTTP 400, which the demo&#x27;s configuration overrides. The second returns HTTP 404 with <code>type: about:blank</code> and omits the JSON <code>language</code> field. Both responses use <code>application/problem+json</code>. <a href="https://github.com/quarkiverse/quarkus-qeex/blob/main/integration-tests/src/main/resources/application.properties" target="_blank" rel="noopener noreferrer">Demo configuration</a></p>
+      </div>
+    </details>
+    <details name="qeex-topic" id="openapi-integration">
+      <summary>OpenAPI integration</summary>
+      <div class="topic-content">
+<p>When an application includes <code>quarkus-smallrye-openapi</code>, QEEX automatically adds catalog error responses to the OpenAPI document served by the application, typically at <code>/q/openapi</code>. Use the usual QEEX catalog annotations and REST endpoints. QEEX preserves responses already documented with <code>@APIResponse</code>. <a href="https://quarkus.io/guides/openapi-swaggerui/" target="_blank" rel="noopener noreferrer">Quarkus OpenAPI guide</a></p>
+<h3 id="document-errors-from-multiple-branches">Document errors from multiple branches</h3>
+<p>An endpoint can throw one catalog error and return another with <code>toResponse()</code>. The example assumes an injected catalog whose <code>badHello</code> and <code>missingGreeting</code> methods both use <code>@QeexProblemJson</code>.</p>
+<pre><code class="language-java">@GET
+@Path(&quot;/hello&quot;)
+public Response hello(@QueryParam(&quot;invalid&quot;) boolean invalid) throws QeexWebException {
+    if (invalid) {
+        throw errors.badHello(&quot;world&quot;);
+    }
+    return errors.missingGreeting().toResponse();
+}</code></pre>
+<p>The build-time bytecode analysis follows both branches and identifies the catalog method that supplies each response. This also applies if both branches return <code>toResponse()</code>, or if the endpoint stores the error in a local variable before throwing or returning it.</p>
+<p>With the demo configuration, the OpenAPI operation describes both outcomes.</p>
+<div class="table-responsive"><table><thead><tr><th scope="col">Status</th><th scope="col">Catalog method</th><th scope="col">Media type</th></tr></thead><tbody><tr><td><code>404</code></td><td><code>missingGreeting()</code></td><td><code>application/problem+json</code></td></tr><tr><td><code>422</code></td><td><code>badHello(&quot;world&quot;)</code></td><td><code>application/problem+json</code></td></tr></tbody></table></div>
+<p>The catalog declares status 400 for <code>badHello</code>, and the demo&#x27;s <code>qeex.problems[0].status</code> overrides it to 422. QEEX identifies catalog methods and payload formats at build time. It applies the effective configuration when the OpenAPI document is initialized at application startup. Calls to <code>@QeexMessage</code> methods use the original QEEX schema and <code>application/json</code>.</p>
+<p>A broad declaration such as <code>throws Exception</code> still allows QEEX to infer direct catalog calls in the endpoint body. If the analysis identifies no specific error and the endpoint declares <code>QeexWebException</code> or <code>QeexProblemException</code>, QEEX adds a generic <code>default</code> response. For errors produced in service methods or other indirect calls, use <code>@APIResponse</code> when you need an exact status in the document.</p>
+      </div>
+    </details>
+    <details name="qeex-topic" id="catalogs-in-a-separate-maven-module">
+      <summary>Catalogs in a separate Maven module</summary>
+      <div class="topic-content">
+<p>If you package catalogs in a library, make sure Quarkus indexes the library. You can package a Jandex index with it or add an entry like this to the consuming application&#x27;s configuration.</p>
+<pre><code class="language-properties">quarkus.index-dependency.shop-errors.group-id=org.acme.shop
+quarkus.index-dependency.shop-errors.artifact-id=shop-errors</code></pre>
+      </div>
+    </details>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="frame footer-inner">
+    <div>
+      <a class="brand footer-brand" href="index.html"><img src="logo.svg" alt="Queryable"></a>
+    </div>
+    <nav aria-label="Footer navigation">
+      <a href="index.html">Home</a>
+      <a href="https://github.com/quarkiverse/quarkus-queryable" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="https://docs.quarkiverse.io/quarkus-queryable/dev/index.html" target="_blank" rel="noopener noreferrer">Official Docs <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <div class="frame footer-credit">
+    <a href="https://quarkus.io/" target="_blank" rel="noopener noreferrer">
+      <img src="quarkus-icon.svg" alt="" width="24" height="24">
+      <span>Powered with love by Quarkus</span>
+    </a>
+    <p>Open source under the <a href="https://github.com/quarkiverse/quarkus-queryable/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

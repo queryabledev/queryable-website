@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation · Queryable</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="docs.js" defer></script>
+  <script src="navigation.js" defer></script>
+  <link rel="canonical" href="https://queryable.dev/docs.html">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script defer src="/assets/js/analytics.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><img src="logo.svg" alt="Queryable"></a>
+  <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-navigation">
+    <span aria-hidden="true"></span>
+  </button>
+  <nav id="main-navigation" aria-label="Main navigation">
+    <a href="features.html">Features</a>
+    <a href="index.html#playground">Playground</a>
+    <a href="docs.html" aria-current="page">Docs</a>
+    <a href="tutorials.html">Tutorials</a>
+    <a href="qeex.html">QEEX</a>
+    <a href="maven-plugin.html">Old Plugin</a>
+    <a href="contacts.html">Contacts</a>
+    <a class="header-github" href="https://github.com/quarkiverse/quarkus-queryable" aria-label="Queryable on GitHub" target="_blank" rel="noopener noreferrer"><img src="github-mark.svg" alt="" width="20" height="20"></a>
+  </nav>
+</header>
+<main class="frame docs-layout">
+  <div class="docs-intro">
+    <p class="label">QUARKUS QUERYABLE</p>
+    <h1>Documentation</h1>
+    <p class="lead">Add collection filters to Hibernate ORM REST Data with Panache, from the first entity to custom REST resources.</p>
+    <p class="docs-source">For Quarkus 4, use Queryable 4.0.8.<br>
+      For Quarkus 3, use the 3.20 release line.</p>
+  </div>
+  <section class="docs-topics" aria-label="Documentation topics">
+    <details name="docs-topic" id="installation" open>
+      <summary>Installation and first entity</summary>
+      <div class="topic-content">
+            <p>Add version 4.0.8 of the extension to your Quarkus 4 application:</p>
+            <pre><code class="hljs xml">&lt;dependency&gt;
+    &lt;groupId&gt;io.quarkiverse.queryable&lt;/groupId&gt;
+    &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
+    &lt;version&gt;4.0.8&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+            <p>For Quarkus 3, use the 3.20 release line.</p>
+            <p>
+              The extension declares its required Quarkus runtime extensions.
+              Applications must still select a JDBC driver and JSON provider,
+              for example <code>quarkus-jdbc-postgresql</code> and
+              <code>quarkus-rest-jackson</code>.
+            </p>
+            <pre><code class="hljs java">@Entity
+@QRs("/api/developers")
+@QOrderBy("surname asc")
+public class Developer extends PanacheEntityBase {
+    @UuidGenerator
+    @Id
+    @QList
+    public String uuid;
+
+    @QLike
+    public String name;
+
+    @QLike
+    public String surname;
+
+    @QList
+    public String team_uuid;
+
+    @QLogicalDelete
+    public boolean active = true;
+}</code></pre>
+            <p>
+              REST Data Panache provides <code>POST</code>, <code>GET /{id}</code>,
+              <code>PUT /{id}</code>, <code>DELETE /{id}</code> and
+              <code>GET /count</code>. Queryable replaces the collection
+              <code>GET</code> to support the query parameters below:
+            </p>
+            <pre><code class="hljs">GET /api/developers?like.surname=pi
+GET /api/developers?obj.team_uuid=&lt;uuid&gt;
+GET /api/developers?obj.uuid=&lt;uuid1&gt;,&lt;uuid2&gt;
+GET /api/developers?in.uuid=&lt;uuid1&gt;,&lt;uuid2&gt;
+GET /api/developers?obj.active=false</code></pre>
+      </div>
+    </details>
+    <details name="docs-topic" id="multimodule">
+      <summary>Multimodule applications</summary>
+      <div class="topic-content">
+            <p>
+              Entities can be distributed across Maven modules. The Quarkus application
+              must depend on those modules, and each must be visible to Quarkus indexing
+              and Hibernate ORM. Queryable discovers <code>@QRs</code> in the combined
+              Quarkus index; an unindexed module may not have its resources generated.
+            </p>
+            <p>For example, index two dependencies without a Jandex index in the application's configuration:</p>
+            <pre><code class="hljs properties">quarkus.index-dependency.catalog.group-id=org.acme
+quarkus.index-dependency.catalog.artifact-id=catalog-model
+quarkus.index-dependency.billing.group-id=org.acme
+quarkus.index-dependency.billing.artifact-id=billing-model</code></pre>
+            <p>
+              Entity modules need the Queryable dependency to compile annotations such
+              as <code>@QRs</code> and <code>@QLike</code>. Each <code>@QRs</code> path
+              must be unique across the application. If
+              <code>quarkus.hibernate-orm.packages</code> is configured, include the
+              entity packages from all modules in the appropriate persistence unit.
+            </p>
+            <p>
+              A JVM consumer test verifies creation, retrieval, filtered collections and
+              counts for an application entity and entities in two indexed Maven modules.
+              It passes with Queryable 3.20 on Quarkus 3.40.1 and Queryable 4.0.8 on
+              Quarkus 4.0.2, using H2. Native mode and other databases were not tested
+              for this layout.
+            </p>
+      </div>
+    </details>
+    <details name="docs-topic" id="filters">
+      <summary>Built-in query filters</summary>
+      <div class="topic-content">
+            <p>
+              Queryable annotations are read by Jandex during Quarkus augmentation
+              and produce Criteria API predicates at runtime.
+            </p>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th scope="col">Annotation</th><th scope="col">Default parameter</th><th scope="col">Behavior</th></tr></thead>
+                <tbody>
+                  <tr><td><code>@Q</code></td><td><code>obj.&lt;field&gt;</code></td><td>Equality, inequality, and range comparisons for comparable values.</td></tr>
+                  <tr><td><code>@QLike</code></td><td><code>like.&lt;field&gt;</code></td><td>Case-insensitive substring, negation, and empty/non-empty checks.</td></tr>
+                  <tr><td><code>@QRLike</code></td><td><code>rlike.&lt;field&gt;</code></td><td>Case-insensitive starts with.</td></tr>
+                  <tr><td><code>@QLLike</code></td><td><code>llike.&lt;field&gt;</code></td><td>Case-insensitive ends with.</td></tr>
+                  <tr><td><code>@QList</code></td><td><code>obj.&lt;field&gt;</code>, <code>in.&lt;field&gt;</code></td><td>Comma-separated <code>IN</code>.</td></tr>
+                  <tr><td><code>@QLikeList</code></td><td><code>like.&lt;field&gt;</code></td><td>OR of comma-separated substring predicates.</td></tr>
+                  <tr><td><code>@QNil</code></td><td><code>nil.&lt;field&gt;</code></td><td><code>IS NOT NULL</code>, preserving Queryable legacy semantics.</td></tr>
+                  <tr><td><code>@QNotNil</code></td><td><code>notNil.&lt;field&gt;</code></td><td><code>IS NULL</code>, preserving Queryable legacy semantics.</td></tr>
+                  <tr><td><code>@QLogicalDelete</code></td><td><code>obj.&lt;field&gt;</code></td><td>Defaults to the true/active value.</td></tr>
+                  <tr><td><code>@QOrderBy</code></td><td>Entity annotation</td><td>Default ordering.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 id="collection-projections">Projecting collection fields <a class="section-anchor" href="#collection-projections" aria-label="Link to Projecting collection fields">#</a></h3>
+            <p>
+              Add <code>fields</code> to a collection request to return only the
+              selected persistent entity properties. Each item in the response
+              contains the requested fields in the order specified; filtering,
+              ordering, pagination and <code>listSize</code> are unchanged.
+              This applies to collection responses, not individual-record GETs.
+              Unknown or empty field names return HTTP 400.
+            </p>
+            <pre><code class="hljs">GET /api/developers?fields=name,surname,age</code></pre>
+            <pre><code class="hljs json">[
+  {
+    "name": "Ada",
+    "surname": "Lovelace",
+    "age": 36
+  }
+]</code></pre>
+            <h3 id="equality-and-comparisons">Equality and comparisons <a class="section-anchor" href="#equality-and-comparisons" aria-label="Link to Equality and comparisons">#</a></h3>
+            <p>
+              <code>@Q</code> uses <code>obj.&lt;field&gt;</code> for equality and
+              <code>not.&lt;field&gt;</code> or <code>ne.&lt;field&gt;</code> for inequality. Range operators are
+              <code>from</code>/<code>gt</code> (&gt;),
+              <code>efrom</code>/<code>gte</code> (&gt;=),
+              <code>to</code>/<code>lt</code> (&lt;), and
+              <code>eto</code>/<code>lte</code> (&lt;=). The <code>name</code>
+              attribute changes the field name for all operators; <code>prefix</code>
+              changes only the equality parameter. Use only one alias for an
+              operator on a field in a request; conflicting aliases return HTTP 400.
+            </p>
+            <pre><code class="hljs">GET /products?obj.status=published
+GET /products?not.status=archived
+GET /products?ne.status=archived
+GET /products?efrom.price=10&amp;to.price=20
+GET /products?range.price=10,20
+GET /products?erange.price=10,20</code></pre>
+            <p>
+              <code>range</code> applies exclusive lower and upper bounds, like
+              <code>from</code> and <code>to</code>; <code>erange</code> applies
+              inclusive bounds, like <code>efrom</code> and <code>eto</code>.
+              Both require exactly two non-empty comma-separated values. For
+              date-time formats containing commas, use separate bound parameters.
+              In an OR group, each range is one alternative containing both bounds.
+            </p>
+            <p>
+              Earlier Queryable versions treated <code>from</code> and
+              <code>to</code> as inclusive. Use <code>efrom</code> and
+              <code>eto</code> to retain that behavior.
+            </p>
+            <h3 id="list-filters">List filters <a class="section-anchor" href="#list-filters" aria-label="Link to List filters">#</a></h3>
+            <p>
+              <code>@QList</code> on a scalar field matches any comma-separated
+              value with an <code>IN</code> predicate. Values are trimmed and
+              converted to the field type; empty entries are ignored.
+            </p>
+            <pre><code class="hljs java">@QList
+public String uuid;
+
+@QList(name = "countries", prefix = "values")
+public String country;</code></pre>
+            <pre><code class="hljs">GET /api/developers?obj.uuid=id1,id2
+GET /api/developers?in.uuid=id1,id2
+GET /api/customers?values.countries=IT,FR
+GET /api/customers?in.countries=IT,FR</code></pre>
+            <p>
+              The first two requests are equivalent. The <code>name</code>
+              attribute changes both parameter names; <code>prefix</code> changes
+              only the primary name. Do not combine both aliases, including their
+              <code>or.</code> forms, in one request. For example,
+              <code>?or.in.uuid=id1,id2&amp;or.like.surname=rossi</code> matches
+              either identifier or a matching surname. An empty OR list returns
+              HTTP 400. <code>@QList</code> differs from <code>@Q</code> membership
+              on an <code>@ElementCollection</code>.
+            </p>
+            <h3 id="string-filters">String filters <a class="section-anchor" href="#string-filters" aria-label="Link to String filters">#</a></h3>
+            <p>
+              <code>@QLike</code> provides
+              <code>like.&lt;field&gt;</code> (contains),
+              <code>notlike.&lt;field&gt;</code> (does not contain),
+              <code>ie.&lt;field&gt;</code> (empty string), and
+              <code>nie.&lt;field&gt;</code> (non-empty string). The latter two
+              depend on the parameter being present; their values are ignored.
+              SQL null semantics apply, and SQL LIKE wildcards such as
+              <code>%</code> and <code>_</code> retain their special meaning.
+              Use <code>@QNil</code> or <code>@QNotNil</code> to test for null.
+            </p>
+            <p>
+              <code>@QRLike</code> matches the beginning of a string with
+              <code>rlike.&lt;field&gt;</code>; <code>@QLLike</code> matches the
+              end with <code>llike.&lt;field&gt;</code>. Both are case-insensitive
+              and support the <code>name</code> and <code>prefix</code> attributes.
+            </p>
+            <h3 id="class-filters">Class-level filters and collections <a class="section-anchor" href="#class-filters" aria-label="Link to Class-level filters and collections">#</a></h3>
+            <p>
+              Use <code>@Q</code> on an entity to expose equality filters for
+              supported persistent scalar fields and <code>@ElementCollection</code>
+              fields, including inherited fields. On a mapped superclass, it applies
+              to that superclass's own fields. An explicit field-level
+              <code>@Q</code> overrides its name and prefix; class-level attributes
+              do not configure individual fields.
+            </p>
+            <pre><code class="hljs java">@Entity
+@Q
+@QRs("/products")
+public class Product extends PanacheEntity {
+    public String name;
+
+    @ElementCollection
+    public List&lt;String&gt; tags;
+}</code></pre>
+            <p>
+              <code>GET /products?obj.name=Book&amp;obj.tags=java</code> tests
+              equality and membership; <code>not.tags=java</code> or <code>ne.tags=java</code> tests
+              non-membership. Field-level <code>@Q</code> can also enable
+              membership; supported basic element types include enums. Collections
+              work with OR alternatives but not ranges, and collection counts do
+              not duplicate rows.
+            </p>
+            <p>
+              Static, transient, embedded and association fields are not exposed
+              automatically; <code>@QLogicalDelete</code> retains its behavior.
+              Class-level <code>@Q</code> can expose identifiers and sensitive
+              fields: use field-level annotations when only specific fields should
+              be searchable. Query filters are not authorization.
+            </p>
+
+            <h3 id="ordering">Ordering results <a class="section-anchor" href="#ordering" aria-label="Link to Ordering results">#</a></h3>
+            <p>Use <code>@QOrderBy</code> on an entity for a default collection order:</p>
+            <pre><code class="hljs java">@Entity
+@QRs("/api/developers")
+@QOrderBy("surname asc,name asc")
+public class Developer extends PanacheEntity {
+    public String name;
+    public String surname;
+}</code></pre>
+            <p>
+              Java field names are comma-separated; <code>asc</code> is the
+              default direction and <code>desc</code> reverses it. A non-blank
+              <code>orderBy</code> query parameter replaces the entire default,
+              before pagination. Use a unique tie-breaker such as <code>id</code>
+              for stable pagination; without either order no default is specified.
+            </p>
+            <pre><code class="hljs">GET /api/developers?orderBy=name%20desc
+GET /api/developers?orderBy=surname%20asc,id%20asc&amp;pageSize=10</code></pre>
+
+            <h3 id="date-ranges">Date ranges <a class="section-anchor" href="#date-ranges" aria-label="Link to Date ranges">#</a></h3>
+            <p>
+              <code>@Q</code> supports ranges on <code>LocalDate</code> and
+              <code>LocalDateTime</code> as well as <code>java.util.Date</code>.
+              <code>LocalDate</code> accepts ISO dates; <code>LocalDateTime</code>
+              requires an ISO local date-time with a <code>T</code>, without an
+              offset. These types do not expand date-only values to UTC days.
+            </p>
+            <pre><code class="hljs">GET /assets?erange.createdOn=2026-01-01,2026-12-31
+GET /assets?range.createdAt=2026-01-01T00:00:00,2027-01-01T00:00:00</code></pre>
+            <p>
+              <code>@Q</code> supports equality and ranges on
+              <code>java.util.Date</code>. A date without a time represents a UTC
+              day. <code>efrom</code>/<code>gte</code> includes its start;
+              <code>eto</code>/<code>lte</code> includes its end;
+              <code>from</code>/<code>gt</code> starts after its end; and
+              <code>to</code>/<code>lt</code> ends before its start. Use
+              <code>efrom.createdAt=2026-03-10&amp;eto.createdAt=2026-03-10</code>
+              to include the full day. Equality uses the start of the UTC day.
+            </p>
+            <pre><code class="hljs java">@Temporal(TemporalType.TIMESTAMP)
+@Q
+public Date createdAt;</code></pre>
+            <pre><code class="hljs">GET /assets?erange.createdAt=2026-01-01,2026-12-31
+GET /assets?range.createdAt=2026-01-01T00:00:00Z,2027-01-01T00:00:00Z</code></pre>
+            <p>
+              The first request includes both UTC boundary days; the second
+              excludes the exact instants. With date-only bounds,
+              <code>range</code> excludes both entire UTC boundary days.
+            </p>
+            <p>
+              ISO date-times with offsets are exact instants. ISO local date-times
+              and the legacy formats <code>yyyy-MM-dd HH:mm[:ss]</code>,
+              <code>dd/MM/yyyy HH:mm[:ss]</code> and
+              <code>dd/MM/yyyy, HH:mm[:ss]</code> are interpreted in UTC.
+              Invalid dates return HTTP 400; URL-encode plus signs and spaces.
+            </p>
+            <h3 id="or-filters">Combining filters with OR <a class="section-anchor" href="#or-filters" aria-label="Link to Combining filters with OR">#</a></h3>
+            <p>
+              Prefix supported filter parameters with <code>or.</code> to put them
+              in a single OR group. A parameter can be repeated, and different
+              fields and operators can be combined:
+            </p>
+            <pre><code class="hljs">GET /customers?or.obj.name=Alice&amp;or.obj.name=Bob
+GET /customers?or.obj.name=Alice&amp;or.like.surname=rossi</code></pre>
+            <p>
+              The operator does not change: <code>or.obj.name</code> means equality,
+              while <code>or.like.surname</code> is a case-insensitive substring.
+              Equality, inequality, ranges, string and directional LIKE filters,
+              lists, and null filters can be combined when their fields expose
+              those filters. Each repeated value contributes an alternative.
+              All ordinary filters remain in AND with the OR group.
+            </p>
+            <p>
+              Logical-delete filters, fixed <code>EXECUTE_ALWAYS</code> conditions
+              and Hibernate <code>@QFilter</code> conditions stay in AND and cannot
+              be put in the OR group. Unknown, unsupported or invalid
+              <code>or.*</code> parameters return HTTP 400. Collection results and
+              <code>listSize</code> use the same filters; the separate
+              <code>/count</code> endpoint does not.
+            </p>
+            <h3 id="query-options">Query options <a class="section-anchor" href="#query-options" aria-label="Link to Query options">#</a></h3>
+            <p>
+              <code>QOption.EXECUTE_ALWAYS</code> applies a fixed
+              <code>condition</code> on <code>@Q</code> (typed equality) or
+              <code>@QLike</code> (case-insensitive substring). Request parameters
+              for that annotation, including <code>@Q</code> ranges, are ignored.
+              The condition must be non-empty and valid; specifying a
+              <code>condition</code> without <code>EXECUTE_ALWAYS</code> is rejected.
+            </p>
+            <pre><code class="hljs java">@Q(condition = "OPEN", options = QOption.EXECUTE_ALWAYS)
+public State state;
+
+@QLike(condition = "ACME", options = QOption.EXECUTE_ALWAYS)
+public String customerName;
+
+@Q(condition = "2026-01-01", options = QOption.EXECUTE_ALWAYS)
+public LocalDate createdOn;</code></pre>
+            <pre><code class="hljs">GET /operations
+GET /operations?obj.state=CLOSED
+GET /operations?erange.createdOn=2026-01-01,2026-12-31
+GET /operations?like.customerName=other</code></pre>
+            <p>
+              Every request still requires state <code>OPEN</code>, a customer
+              name containing <code>ACME</code> and the exact date
+              <code>2026-01-01</code>. Those request parameters are ignored,
+              including the range; they do not override the fixed conditions.
+            </p>
+            <p>
+              <code>QOption.WITHOUT_PARAMETERS</code> activates an existing
+              Hibernate filter when its query parameter is present, regardless of
+              its value. Omit <code>filterParam</code>; define only one mapping for
+              that filter, whose Hibernate parameters must be absent or have a
+              resolver.
+            </p>
+            <pre><code class="hljs java">@FilterDef(name = "Contract.current")
+@Filter(name = "Contract.current", condition = "archived = false")
+@QFilter(name = "Contract.current", queryParam = "only.current",
+    options = QOption.WITHOUT_PARAMETERS)</code></pre>
+            <pre><code class="hljs">GET /contracts
+GET /contracts?only.current
+GET /contracts?only.current=false</code></pre>
+            <p>
+              The first request does not activate the Hibernate filter; the
+              other two do, even with value <code>false</code>.
+              Other option combinations are unsupported; options on
+              <code>@QList</code>, <code>@QLikeList</code>, <code>@QNil</code>
+              and <code>@QNotNil</code> are ignored. Filters are not authorization.
+            </p>
+      </div>
+    </details>
+    <details name="docs-topic" id="custom-filters">
+      <summary>Custom filters</summary>
+      <div class="topic-content">
+            <p>
+              Place custom filters in <code>service.filters</code> and implement
+              <code>QueryableFilter&lt;T&gt;</code>:
+            </p>
+            <pre><code class="hljs java">@ApplicationScoped
+public class DeveloperFilter implements QueryableFilter&lt;Developer&gt; {
+    @Override
+    public void contribute(QueryableFilterContext&lt;Developer&gt; context) {
+        String team = context.param("team.code");
+        if (team != null) {
+            context.add(context.criteriaBuilder().equal(
+                context.root().get("team").get("code"), team));
+        }
+    }
+}</code></pre>
+            <p>
+              The context provides a <code>CriteriaBuilder</code>, entity root and
+              query parameters. The entity type is inferred from the generic type,
+              including through generic superclasses. Existing
+              <code>entityType()</code> overrides remain supported.
+            </p>
+            <p>Custom Criteria filters can contribute alternatives to the OR group:</p>
+            <pre><code class="hljs java">for (String city : context.orParams("address.city")) {
+    context.addOr(context.criteriaBuilder().equal(
+        context.root().get("address").get("city"), city));
+}</code></pre>
+            <p>
+              <code>orParams</code> reads all occurrences of
+              <code>or.address.city</code> and marks it as handled. Validate custom
+              values and return a REST error if invalid. Custom parameters are not
+              automatically added to OpenAPI. The context does not expose the
+              enclosing Criteria query, so custom filters cannot create Criteria
+              subqueries directly; use an application-defined Hibernate filter for
+              SQL subqueries.
+            </p>
+            <h3 id="contributor-hibernate-filter">Programmatic Hibernate filters <a class="section-anchor" href="#contributor-hibernate-filter" aria-label="Link to Programmatic Hibernate filters">#</a></h3>
+            <p>
+              A contributor can also register an existing Hibernate filter declared
+              on the entity with <code>@FilterDef</code> and <code>@Filter</code>:
+            </p>
+            <pre><code class="hljs java">@ApplicationScoped
+public class WidgetFilter implements QueryableFilter&lt;Widget&gt; {
+    @Inject
+    SecurityIdentity securityIdentity;
+
+    @Override
+    public void contribute(QueryableFilterContext&lt;Widget&gt; context) {
+        if (securityIdentity.isAnonymous()) {
+            throw new ForbiddenException();
+        }
+        context.filter("Widget.owner.visible",
+                Map.of("owner", securityIdentity.getPrincipal().getName()));
+    }
+}</code></pre>
+            <p>
+              Contributors run separately for the collection and filtered count;
+              register the same restrictions for both. Do not silently skip an
+              authorization filter for anonymous users.
+            </p>
+      </div>
+    </details>
+    <details name="docs-topic" id="hibernate-filters">
+      <summary>Hibernate filters and SQL subqueries</summary>
+      <div class="topic-content">
+            <p>
+              Use <code>@QFilter</code> to connect a REST query parameter to an
+              existing Hibernate <code>@FilterDef</code> and <code>@Filter</code>.
+              Hibernate owns the SQL condition and alias handling; Queryable does not
+              generate or modify those annotations.
+            </p>
+            <pre><code class="hljs java">@Entity
+@Table(name = "contracts")
+@QRs("/contracts")
+@FilterDef(name = "Contract.obj.coordinator_id",
+    parameters = @ParamDef(name = "coordinator_id", type = BigDecimal.class))
+@Filter(name = "Contract.obj.coordinator_id",
+    condition = "exists (select 1 from contract_coordinators coordinator " +
+        "where coordinator.contract_uuid = {contract}.uuid " +
+        "and coordinator.coordinator_id = :coordinator_id and coordinator.active = 1)",
+    deduceAliasInjectionPoints = false,
+    aliases = @SqlFragmentAlias(alias = "contract", table = "contracts"))
+@QFilter(name = "Contract.obj.coordinator_id",
+    queryParam = "obj.coordinator_id",
+    filterParam = "coordinator_id")
+public class Contract extends PanacheEntityBase {
+    // Entity fields and identifier
+}</code></pre>
+            <p>
+              <code>GET /contracts?obj.coordinator_id=123</code> activates the
+              filter for the collection endpoint. The type comes from Hibernate's
+              definition, so this value is converted to <code>BigDecimal</code>.
+              Invalid values return HTTP 400. Without the parameter, Queryable does
+              not activate the filter.
+            </p>
+            <p>
+              <code>@QFilter</code> is repeatable: use one annotation per parameter
+              with the same filter name. When any parameter is supplied, all
+              parameters without Hibernate resolvers are required; missing values
+              return HTTP 400. Queryable does not overwrite or disable a filter
+              already enabled on the same Hibernate session; a request trying to
+              activate it fails instead.
+            </p>
+            <p>
+              The filter is applied independently to the collection query and its
+              <code>listSize</code> count, and disabled on success or failure. It
+              does not apply to the separate REST Data Panache <code>/count</code>
+              endpoint or other CRUD operations. Filter conditions are
+              application-defined SQL: bind values with named parameters and do not
+              treat an optional query filter as authorization.
+            </p>
+      </div>
+    </details>
+    <details name="docs-topic" id="subselect-entities">
+      <summary>Hibernate Subselect entities</summary>
+      <div class="topic-content">
+            <p>
+              Queryable annotations work on Hibernate entities mapped with
+              <code>@Subselect</code>. Hibernate treats the subquery as the
+              entity's table, and Queryable builds Criteria predicates against
+              the mapped properties in the same way as for a regular table.
+              Use this mapping for read models such as aggregated balances.
+            </p>
+            <pre><code class="hljs java">@Entity
+@Immutable
+@Subselect("""
+    select j.id as journal_id, j.name as name, sum(e.amount) as balance
+    from journals j join ledger_entries e on e.journal_id = j.id
+    group by j.id, j.name""")
+@Synchronize({"journals", "ledger_entries"})
+@QOrderBy("name asc")
+public class JournalBalance extends PanacheEntityBase {
+
+    @Id
+    @Column(name = "journal_id")
+    @QList
+    public Long journalId;
+
+    @QLike
+    public String name;
+
+    @Q
+    public BigDecimal balance;
+}</code></pre>
+            <p>
+              Map every selected column to an entity property. Subquery aliases
+              must match Hibernate's physical column names; with Quarkus default
+              naming, <code>journalId</code> maps to <code>journal_id</code>.
+              Use the real table names in the SQL and in <code>@Synchronize</code>.
+              Declare an <code>@Id</code> that uniquely identifies each subquery row.
+            </p>
+            <pre><code class="hljs">GET /api/journal-balances?like.name=cas
+GET /api/journal-balances?efrom.balance=20
+GET /api/journal-balances?in.journalId=1,2
+GET /api/journal-balances?fields=name,balance
+GET /api/journal-balances/1
+GET /api/journal-balances/count</code></pre>
+            <p>
+              <code>@QRs</code> still generates <code>POST</code>, <code>PUT</code>
+              and <code>DELETE</code>. Those operations persist through Hibernate
+              and fail for an <code>@Immutable</code> <code>@Subselect</code>
+              mapping unless custom SQL is provided. Expose the entity through a
+              <code>QueryableResource&lt;JournalBalance, Long&gt;</code> and reject
+              writes with HTTP 405. Collection filters, <code>GET /{id}</code>
+              and <code>/count</code> remain available.
+            </p>
+      </div>
+    </details>
+    <details name="docs-topic" id="custom-resources">
+      <summary>QueryableResource: customizing REST endpoints</summary>
+      <div class="topic-content">
+            <p>
+              <code>QueryableResource&lt;Entity, ID&gt;</code> customizes individual CRUD
+              operations, provides lifecycle callbacks and adds Jakarta REST routes in one
+              resource. Override only what you need; the other standard operations remain.
+            </p>
+            <p>
+              Jump to <a href="#resource-create">create</a>,
+              <a href="#resource-update">update</a>,
+              <a href="#resource-delete">delete</a>,
+              <a href="#resource-get">get</a>, <a href="#resource-list">list</a>,
+              <a href="#resource-lifecycle">lifecycle</a>,
+              <a href="#resource-upload">file upload</a>,
+              <a href="#resource-related">related entities</a> or
+              <a href="#resource-direct">direct route overrides</a>.
+            </p>
+            <h3 id="resource-definition">Define the entity and resource <a class="section-anchor" href="#resource-definition" aria-label="Link to Define the entity and resource">#</a></h3>
+            <p>
+              The following entity uses a String UUID and a scalar team UUID, without a
+              JPA relationship:
+            </p>
+            <pre><code class="hljs java">@Entity
+public class Developer extends PanacheEntityBase {
+    @Id @UuidGenerator public String uuid;
+    @QLike public String name;
+    @QLike public String surname;
+    @QList public String team_uuid;
+    @QLogicalDelete public boolean active = true;
+}</code></pre>
+            <p>Put <code>@QRs</code> on the resource instead of the entity:</p>
+            <pre><code class="hljs java">@ApplicationScoped
+@QRs("/api/developers")
+@Tag(name = "Developers")
+public class DeveloperResource implements QueryableResource&lt;Developer, String&gt; {
+    // Add only the methods required by your application.
+}</code></pre>
+            <p>
+              The following snippets are independent methods to add inside this class,
+              unless otherwise noted; imports are omitted for clarity. Do not annotate
+              both the entity and its resource. An entity and a path can each be exposed
+              only once. The indexed entity must have an <code>@Id</code> field matching
+              the concrete ID type declared directly on the resource. CDI scope is
+              optional; a class-level <code>@Path</code>, if present, must equal
+              <code>@QRs</code>.
+            </p>
+            <h3 id="resource-methods">Methods, context and precedence <a class="section-anchor" href="#resource-methods" aria-label="Link to Methods, context and precedence">#</a></h3>
+            <pre><code class="hljs java">Response create(Entity entity, QueryableContext&lt;Entity, ID&gt; context);
+Response update(ID id, Entity entity, QueryableContext&lt;Entity, ID&gt; context);
+Response delete(ID id, QueryableContext&lt;Entity, ID&gt; context);
+Response get(ID id, QueryableContext&lt;Entity, ID&gt; context);
+Response list(QueryableContext&lt;Entity, ID&gt; context);</code></pre>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th scope="col">Method</th><th scope="col">HTTP route</th></tr></thead>
+                <tbody>
+                  <tr><td>create</td><td>POST /api/developers</td></tr>
+                  <tr><td>update</td><td>PUT /api/developers/{id}</td></tr>
+                  <tr><td>delete</td><td>DELETE /api/developers/{id}</td></tr>
+                  <tr><td>get</td><td>GET /api/developers/{id}</td></tr>
+                  <tr><td>list</td><td>GET /api/developers</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Each returns <code>Response</code>. The context provides
+              <code>getOperation()</code>, <code>getEntity()</code>, <code>getId()</code>,
+              <code>getUriInfo()</code>, <code>getHeaders()</code> and
+              <code>getSecurityContext()</code>; entity and ID are null when not
+              applicable. <code>proceed()</code> executes the standard operation with its
+              callbacks and returns its response. Call it at most once: a second call
+              throws <code>IllegalStateException</code>. Without it, the override owns
+              the operation and does not automatically invoke CRUD callbacks.
+            </p>
+            <p>
+              A directly declared JAX-RS method for a CRUD route takes precedence over
+              the interface override, which takes precedence over the standard handler.
+              Other paths add endpoints beneath <code>@QRs</code>. The
+              <code>/count</code> route remains available and has no interface override.
+            </p>
+            <h3 id="resource-create">Override create <a class="section-anchor" href="#resource-create" aria-label="Link to Override create">#</a></h3>
+            <pre><code class="hljs java">@Override
+public Response create(Developer developer, QueryableContext&lt;Developer, String&gt; context) {
+    if (developer.name == null || developer.name.isBlank()) {
+        return Response.status(Response.Status.BAD_REQUEST).entity("name is required").build();
+    }
+    developer.name = developer.name.trim();
+    String source = context.getHeaders().getHeaderString("X-Source");
+    Response response = context.proceed();
+    return Response.fromResponse(response)
+            .header("X-Source", source == null ? "unknown" : source).build();
+}</code></pre>
+            <p>The valid <code>POST</code> keeps standard persistence and callbacks, adding a response header.</p>
+            <h3 id="resource-update">Override update <a class="section-anchor" href="#resource-update" aria-label="Link to Override update">#</a></h3>
+            <pre><code class="hljs java">@Override
+public Response update(String id, Developer developer, QueryableContext&lt;Developer, String&gt; context) {
+    if (developer.name == null || developer.name.isBlank()) {
+        return Response.status(Response.Status.BAD_REQUEST).entity("name is required").build();
+    }
+    boolean uppercase = Boolean.parseBoolean(
+            context.getUriInfo().getQueryParameters().getFirst("uppercase"));
+    if (uppercase) developer.name = developer.name.toUpperCase(Locale.ROOT);
+    return context.proceed();
+}</code></pre>
+            <p>
+              <code>PUT /api/developers/{uuid}?uppercase=true</code> transforms the input,
+              then uses standard update, ID consistency checks and callbacks.
+            </p>
+            <h3 id="resource-delete">Override delete <a class="section-anchor" href="#resource-delete" aria-label="Link to Override delete">#</a></h3>
+            <pre><code class="hljs java">@Inject
+EntityManager entityManager;
+
+@Override
+@Transactional
+public Response delete(String id, QueryableContext&lt;Developer, String&gt; context) {
+    Developer developer = entityManager.find(Developer.class, id);
+    if (developer == null) return Response.status(Response.Status.NOT_FOUND).build();
+    developer.active = false;
+    return Response.noContent().build();
+}</code></pre>
+            <p>
+              This autonomous logical delete replaces physical deletion. It runs in a
+              transaction and does not automatically dispatch Queryable DELETE callbacks.
+              <code>@QLogicalDelete</code> affects collection filtering, not authorization
+              or every other endpoint.
+            </p>
+            <h3 id="resource-get">Override get <a class="section-anchor" href="#resource-get" aria-label="Link to Override get">#</a></h3>
+            <pre><code class="hljs java">@Override
+public Response get(String id, QueryableContext&lt;Developer, String&gt; context) {
+    Response response = context.proceed();
+    return Response.fromResponse(response).header("X-Resource-Type", "developer").build();
+}</code></pre>
+            <p>This keeps the standard response, including 404 for a missing entity, and fetch callbacks.</p>
+            <h3 id="resource-list">Override list <a class="section-anchor" href="#resource-list" aria-label="Link to Override list">#</a></h3>
+            <pre><code class="hljs java">@Override
+public Response list(QueryableContext&lt;Developer, String&gt; context) {
+    Response response = context.proceed();
+    return Response.fromResponse(response).header("X-Resource-Type", "developer-list").build();
+}</code></pre>
+            <p>
+              For <code>GET /api/developers?like.name=ann&amp;startRow=0&amp;pageSize=10</code>,
+              the standard filters, ordering and pagination headers remain available.
+              An autonomous list must implement its own filtering and pagination.
+            </p>
+            <h3 id="resource-hibernate-filter">Add Hibernate filters programmatically <a class="section-anchor" href="#resource-hibernate-filter" aria-label="Link to Add Hibernate filters programmatically">#</a></h3>
+            <p>
+              If <code>Widget</code> declares the Hibernate filter
+              <code>Widget.owner.visible</code> with a String <code>owner</code>
+              parameter, register it before calling <code>proceed()</code>:
+            </p>
+            <pre><code class="hljs java">@Inject
+SecurityIdentity securityIdentity;
+
+@Override
+public Response list(QueryableContext&lt;Widget, String&gt; context) {
+    if (securityIdentity.isAnonymous()) {
+        throw new ForbiddenException();
+    }
+    context.filter("Widget.owner.visible",
+            Map.of("owner", securityIdentity.getPrincipal().getName()));
+    Response response = context.proceed();
+    return Response.fromResponse(response)
+            .header("X-Resource-Type", "widget-list")
+            .build();
+}</code></pre>
+            <p>
+              The resource must implement <code>QueryableResource&lt;Widget, String&gt;</code>.
+              Collection parameters are supported, for example
+              <code>context.filter("Widget.obj.ids", Map.of("ids", ids))</code>
+              with a nonempty collection of the Hibernate parameter's element type.
+              Filters apply to both results and <code>listSize</code> alongside
+              Queryable conditions and pagination, and are disabled after each query,
+              including on failure. Add them before <code>proceed()</code> and only
+              for a list. Duplicate contributions, simultaneous activation through
+              <code>@QFilter</code>, and filters already enabled on the session are
+              rejected.
+            </p>
+            <p>
+              These filters affect collection queries only, not the separate
+              <code>/count</code> endpoint or other CRUD routes. Enforce authorization
+              separately for all routes that expose data.
+            </p>
+            <h3 id="resource-lifecycle">REST lifecycle on the resource <a class="section-anchor" href="#resource-lifecycle" aria-label="Link to REST lifecycle on the resource">#</a></h3>
+            <p>
+              A resource is also a <code>QueryableRsListener&lt;Developer&gt;</code>.
+              It can declare callbacks directly, alongside separate listeners for the
+              same entity. Standard operations, including calls to <code>proceed()</code>,
+              dispatch the corresponding callbacks:
+            </p>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th scope="col">Operation</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+                <tbody>
+                  <tr><td>Create</td><td>@PrePersist</td><td>@PostPersist</td></tr>
+                  <tr><td>Update</td><td>@PreUpdate</td><td>@PostUpdate</td></tr>
+                  <tr><td>Delete</td><td>@PreDelete</td><td>@PostDelete</td></tr>
+                  <tr><td>Get</td><td>@PreFetch</td><td>@PostFetch</td></tr>
+                  <tr><td>List</td><td>@PreList</td><td>@PostList</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <pre><code class="hljs java">@PrePersist
+@PreUpdate
+void validate(Developer developer) {
+    if (developer.name == null || developer.name.isBlank())
+        throw new BadRequestException("name is required");
+}
+
+@PreDelete
+void beforeDelete(String id) { /* Application-specific checks. */ }
+
+@PostList
+void afterList(List&lt;Developer&gt; developers) { /* Observe the results. */ }
+
+@Override
+public void onBefore(QueryableEvent&lt;Developer&gt; event) {
+    // Inspect event.operation(), event.entity(), event.id(), etc.
+}</code></pre>
+            <p>
+              <code>onAfter(QueryableEvent&lt;Developer&gt;)</code> is also available.
+              An annotated callback takes no argument or one value available in that
+              phase: entity, ID, list for <code>@PostList</code>, or event. For example,
+              <code>@PreFetch</code> has an ID; <code>@PostFetch</code> requires a found
+              entity. <code>@PreList</code> is dispatched after the queries execute and
+              cannot change their filters. After-callbacks run after commit when a
+              transaction is active, otherwise immediately. Their exceptions are logged
+              and cannot roll back a committed write. Autonomous overrides and custom
+              routes do not automatically dispatch CRUD callbacks.
+            </p>
+            <h3 id="resource-upload">Multipart file upload <a class="section-anchor" href="#resource-upload" aria-label="Link to Multipart file upload">#</a></h3>
+            <pre><code class="hljs java">@Inject
+DeveloperFileStore fileStore;
+
+@POST
+@Path("/{uuid}/files")
+@Consumes(MediaType.MULTIPART_FORM_DATA)
+@Produces(MediaType.APPLICATION_JSON)
+public Response upload(@PathParam("uuid") String uuid, @RestForm("file") FileUpload file) {
+    if (Developer.findById(uuid) == null)
+        return Response.status(Response.Status.NOT_FOUND).build();
+    if (file == null || file.size() == 0)
+        return Response.status(Response.Status.BAD_REQUEST).build();
+    String fileId = fileStore.store(uuid, file.uploadedFile());
+    return Response.status(Response.Status.CREATED).entity(Map.of("id", fileId)).build();
+}</code></pre>
+            <p>
+              <code>DeveloperFileStore</code> is an application service whose
+              <code>store(String, java.nio.file.Path)</code> method copies the temporary
+              upload to persistent storage. Apply authorization, size limits and content
+              validation. This custom route does not dispatch CRUD callbacks.
+            </p>
+            <h3 id="resource-related">Related developers by team UUID <a class="section-anchor" href="#resource-related" aria-label="Link to Related developers by team UUID">#</a></h3>
+            <p>
+              <code>Team</code> is a JPA entity with a String UUID. Move
+              <code>@QRs("/api/teams")</code> from <code>Team</code> to this separate resource:
+            </p>
+            <pre><code class="hljs java">@ApplicationScoped
+@QRs("/api/teams")
+public class TeamResource implements QueryableResource&lt;Team, String&gt; {
+    @GET
+    @Path("/{uuid}/developers")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response developers(@PathParam("uuid") String teamId) {
+        if (Team.findById(teamId) == null)
+            return Response.status(Response.Status.NOT_FOUND).build();
+        List&lt;Developer&gt; developers = Developer.list(
+                "team_uuid = ?1 and active = true order by surname, uuid", teamId);
+        return Response.ok(developers).build();
+    }
+}</code></pre>
+            <p>
+              The query runs when the route is called; it is not JPA lazy loading and
+              does not automatically apply Queryable collection filters or callbacks.
+              Add authorization and pagination as needed.
+            </p>
+            <h3 id="resource-direct">Override a route with Jakarta REST <a class="section-anchor" href="#resource-direct" aria-label="Link to Override a route with Jakarta REST">#</a></h3>
+            <p>This autonomous method is an alternative to the <code>delete</code>
+              interface override above, using the same injected <code>EntityManager</code>:</p>
+            <pre><code class="hljs java">@DELETE
+@Path("/{uuid}")
+@Transactional
+public Response deleteDeveloper(@PathParam("uuid") String uuid, @HeaderParam("X-Reason") String reason) {
+    Developer developer = entityManager.find(Developer.class, uuid);
+    if (developer == null) return Response.status(Response.Status.NOT_FOUND).build();
+    developer.active = false;
+    return Response.noContent().header("X-Reason", reason == null ? "unspecified" : reason).build();
+}</code></pre>
+            <p>
+              It wins over the interface and generated DELETE handlers and does not
+              automatically run Queryable CRUD callbacks. Use <code>proceed()</code>
+              in an interface override to retain the standard behavior.
+            </p>
+            <h3 id="resource-openapi-security">OpenAPI and security <a class="section-anchor" href="#resource-openapi-security" aria-label="Link to OpenAPI and security">#</a></h3>
+            <p>
+              With SmallRye OpenAPI, generated and custom routes are grouped by entity
+              name or the resource's <code>@Tag</code>. Class and override method
+              security annotations apply to generated endpoints; secure custom endpoints
+              as appropriate. For annotation propagation and limitations, see the
+              <a href="https://github.com/quarkiverse/quarkus-queryable/blob/main/docs/modules/ROOT/pages/custom-resources.adoc" target="_blank" rel="noopener noreferrer">source chapter</a>.
+            </p>
+      </div>
+    </details>
+    <details name="docs-topic" id="lifecycle">
+      <summary>REST lifecycle and validation</summary>
+      <div class="topic-content">
+            <p>
+              Place lifecycle behavior in <code>service.rs</code> and implement
+              <code>QueryableRsListener&lt;T&gt;</code>.
+            </p>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th scope="col">Phase</th><th scope="col">Callbacks</th></tr></thead>
+                <tbody>
+                  <tr><td>Fetch</td><td><code>@PreFetch</code>, <code>@PostFetch</code></td></tr>
+                  <tr><td>List</td><td><code>@PreList</code>, <code>@PostList</code></td></tr>
+                  <tr><td>Create</td><td><code>@PrePersist</code>, <code>@PostPersist</code></td></tr>
+                  <tr><td>Update</td><td><code>@PreUpdate</code>, <code>@PostUpdate</code></td></tr>
+                  <tr><td>Delete</td><td><code>@PreDelete</code>, <code>@PostDelete</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              A callback can take no argument, the entity, its identifier,
+              <code>List&lt;T&gt;</code> for <code>@PostList</code>, or a
+              <code>QueryableEvent&lt;T&gt;</code>, provided the value is available in
+              that phase. For example, <code>@PreFetch</code> has an ID, not a loaded
+              entity; <code>@PostFetch</code> runs only if one was found.
+              <code>@PreList</code> runs after the collection and count queries.
+              The listener's entity type is
+              inferred from the generic type, including through generic
+              superclasses; existing <code>entityType()</code> overrides remain supported.
+            </p>
+            <h3 id="audit-fields">Audit fields <a class="section-anchor" href="#audit-fields" aria-label="Link to Audit fields">#</a></h3>
+            <pre><code class="hljs java">@ApplicationScoped
+public class DeveloperRsListener implements QueryableRsListener&lt;Developer&gt; {
+    @Inject
+    SecurityIdentity identity;
+
+    @PrePersist
+    void beforeCreate(Developer developer) {
+        developer.creationDate = LocalDateTime.now();
+        developer.creationUser = identity.getPrincipal().getName();
+    }
+
+    @PreUpdate
+    void beforeUpdate(Developer developer) {
+        Developer persisted = Developer.findById(developer.uuid);
+        developer.creationDate = persisted.creationDate;
+        developer.creationUser = persisted.creationUser;
+        developer.updateDate = LocalDateTime.now();
+        developer.updateUser = identity.getPrincipal().getName();
+    }
+}</code></pre>
+            <h3 id="validate-before-create-or-update">Validate before create or update <a class="section-anchor" href="#validate-before-create-or-update" aria-label="Link to Validate before create or update">#</a></h3>
+            <p>
+              Use the Queryable listener annotations, not JPA annotations with the
+              same names. Throw a Jakarta REST exception to reject invalid input
+              before the entity is saved:
+            </p>
+            <pre><code class="hljs java">import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.BadRequestException;
+import io.quarkiverse.queryable.runtime.PrePersist;
+import io.quarkiverse.queryable.runtime.PreUpdate;
+import io.quarkiverse.queryable.runtime.QueryableRsListener;
+
+@ApplicationScoped
+public class CustomerRsListener implements QueryableRsListener&lt;Customer&gt; {
+    @PrePersist
+    @PreUpdate
+    void validate(Customer customer) {
+        if (customer.name == null || customer.name.isBlank()) {
+            throw new BadRequestException("name is required");
+        }
+    }
+}</code></pre>
+            <p>
+              An invalid <code>POST</code> or <code>PUT</code> returns HTTP 400
+              and the entity write is not performed. The REST framework controls
+              the response body; use a Jakarta REST <code>ExceptionMapper</code>
+              for a custom format. Unmapped runtime exceptions are server errors.
+            </p>
+            <p>
+              Pre-callbacks can reject or mutate the entity before persistence.
+              Post-callbacks run after commit via JTA synchronizations when a
+              transaction is active, otherwise immediately. Their exceptions are
+              logged and cannot roll back an already committed transaction.
+            </p>
+      </div>
+    </details>
+    <details name="docs-topic" id="concurrency">
+      <summary>Concurrency and virtual threads</summary>
+      <div class="topic-content">
+            <p>
+              Generated endpoints can handle concurrent requests. Queryable keeps
+              query parameters and predicates local to each invocation. Quarkus
+              provides a Hibernate session for the current transaction or, for
+              reads outside a transaction with request-scoped access enabled,
+              for the current request. Hibernate filters enabled by Queryable
+              are scoped to that session and removed after each query, including
+              when the query fails.
+            </p>
+            <p>
+              With Java 21 or later, enable virtual threads for blocking Quarkus
+              REST endpoints in the application's <code>application.properties</code>
+              and rebuild the application.
+            </p>
+            <pre><code>quarkus.rest.blocking.signatures.execution.mode=virtual-thread</code></pre>
+            <p>
+              Application-scoped custom filters and lifecycle listeners must
+              handle concurrent invocations safely. Concurrent updates to the
+              same row follow the application's transaction isolation and
+              locking policy.
+            </p>
+            <p><a href="https://quarkus.io/guides/rest-virtual-threads/#use-virtual-threads-for-every-endpoint" target="_blank" rel="noopener noreferrer">Quarkus REST virtual thread guide</a></p>
+      </div>
+    </details>
+    <details name="docs-topic" id="security">
+      <summary>Security</summary>
+      <div class="topic-content">
+            <p>
+              Queryable does not introduce a separate authorization system. Use
+              Quarkus HTTP policies for both CRUD endpoints and the collection endpoint:
+            </p>
+            <pre><code class="hljs properties">quarkus.http.auth.permission.developers.paths=/api/developers/*
+quarkus.http.auth.permission.developers.policy=authenticated
+quarkus.http.auth.permission.developers-list.paths=/api/developers
+quarkus.http.auth.permission.developers-list.policy=authenticated</code></pre>
+            <p>
+              Lifecycle listeners can inject <code>SecurityIdentity</code> for audit
+              fields. Keep creation fields server-owned by restoring them in
+              <code>@PreUpdate</code>. For role-specific access, use Quarkus
+              permission policies, OIDC/JWT or your application's security extension.
+            </p>
+      </div>
+    </details>
+    <details name="docs-topic" id="testing">
+      <summary>Testing real applications</summary>
+      <div class="topic-content">
+            <p>
+              The repository includes an integration application exercising REST,
+              filters, CDI hooks, OpenAPI, security, post-commit behavior and
+              Hibernate <code>@Subselect</code> entities:
+            </p>
+            <pre><code class="hljs bash">mvn clean install</code></pre>
+            <p>
+              A standalone consumer test, outside the Maven reactor, uses the
+              installed extension like an external Quarkus application:
+            </p>
+            <pre><code class="hljs bash">mvn install -DskipTests
+mvn -f consumer-tests/pom.xml test</code></pre>
+            <p>Before a release, validate the pilot matrix:</p>
+            <ul>
+              <li>PostgreSQL CRUD service and an entity with a custom <code>QueryableFilter</code>;</li>
+              <li>service using OIDC/JWT and <code>SecurityIdentity</code>;</li>
+              <li>service overriding list/query behavior;</li>
+              <li>existing Queryable 3 project migrated incrementally;</li>
+              <li>JVM build, dev mode and native build.</li>
+            </ul>
+            <p>
+              CI parameterizes the Quarkus version. The source testing guide also
+              describes the intended supported-version matrix and future Ecosystem CI.
+            </p>
+      </div>
+    </details>
+    <details name="docs-topic" id="resources">
+      <summary>Tutorial and source documentation</summary>
+      <div class="topic-content">
+            <p>
+              Explore the <a href="https://github.com/queryabledev/quarkus-queryable-tutorial" target="_blank" rel="noopener noreferrer">Quarkus Queryable tutorial project</a>
+              for an example application, or consult the
+              <a href="https://github.com/quarkiverse/quarkus-queryable/tree/main/docs/modules/ROOT/pages" target="_blank" rel="noopener noreferrer">source documentation</a>
+              for the latest extension reference.
+            </p>
+            <p><a href="features.html">Back to the Quarkus extension overview</a></p>
+      </div>
+    </details>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="frame footer-inner">
+    <div>
+      <a class="brand footer-brand" href="index.html"><img src="logo.svg" alt="Queryable"></a>
+    </div>
+    <nav aria-label="Footer navigation">
+      <a href="index.html">Home</a>
+      <a href="https://github.com/quarkiverse/quarkus-queryable" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="https://docs.quarkiverse.io/quarkus-queryable/dev/index.html" target="_blank" rel="noopener noreferrer">Official Docs <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <div class="frame footer-credit">
+    <a href="https://quarkus.io/" target="_blank" rel="noopener noreferrer">
+      <img src="quarkus-icon.svg" alt="" width="24" height="24">
+      <span>Powered with love by Quarkus</span>
+    </a>
+    <p>Open source under the <a href="https://github.com/quarkiverse/quarkus-queryable/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

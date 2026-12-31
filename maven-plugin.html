@@ -1,118 +1,865 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <script defer src="/assets/js/analytics.js"></script>
-    <title>Queryable Maven Plugin</title>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta
-      name="description"
-      content="The Queryable Maven plugin generates editable REST source code for Quarkus and Hibernate Panache projects."
-    />
-    <link rel="canonical" href="/maven-plugin.html" />
-    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/10.3.1/styles/default.min.css" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
-      integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2"
-      crossorigin="anonymous"
-    />
-    <link rel="stylesheet" href="/assets/css/main.css" />
-  </head>
-  <body>
-    <div class="container-fluid global-container">
-      <header class="header masthead mb-auto">
-        <div class="container">
-          <nav class="navbar navbar-dark navbar-expand-lg" aria-label="Main navigation">
-            <a class="navbar-brand brand queryable" href="/index.html">
-              <img src="/assets/images/logo.svg" alt="Queryable" />
-            </a>
-            <button
-              class="navbar-toggler"
-              type="button"
-              data-toggle="collapse"
-              data-target="#toggler"
-              aria-controls="toggler"
-              aria-expanded="false"
-              aria-label="Toggle navigation"
-            >
-              <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="toggler">
-              <ul class="navbar-nav ml-auto mr-0 mt-2 mt-lg-0">
-                <li class="nav-item"><a class="nav-link" href="/index.html">Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="/quarkus-extension.html">Quarkus Queryable</a></li>
-                <li class="nav-item"><a class="nav-link" href="/docs/quarkus-queryable.html">Documentation</a></li>
-                <li class="nav-item"><a class="nav-link" href="/javadocs/">Javadoc</a></li>
-                <li class="nav-item"><a class="nav-link active" href="/maven-plugin.html">Maven Plugin</a></li>
-                <li class="nav-item"><a class="nav-link" href="https://github.com/quarkiverse/quarkus-queryable">GitHub</a></li>
-              </ul>
-            </div>
-            <a class="github-org-link" href="https://github.com/queryabledev" aria-label="Queryable organization on GitHub">
-              <img src="/assets/images/github-mark.svg" alt="" />
-            </a>
-          </nav>
-        </div>
-      </header>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maven Plugin · Queryable</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="docs.js" defer></script>
+  <script src="navigation.js" defer></script>
+  <link rel="canonical" href="https://queryable.dev/maven-plugin.html">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script defer src="/assets/js/analytics.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><img src="logo.svg" alt="Queryable"></a>
+  <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-navigation">
+    <span aria-hidden="true"></span>
+  </button>
+  <nav id="main-navigation" aria-label="Main navigation">
+    <a href="features.html">Features</a>
+    <a href="index.html#playground">Playground</a>
+    <a href="docs.html">Docs</a>
+    <a href="tutorials.html">Tutorials</a>
+    <a href="qeex.html">QEEX</a>
+    <a href="maven-plugin.html" aria-current="page">Old Plugin</a>
+    <a href="contacts.html">Contacts</a>
+    <a class="header-github" href="https://github.com/quarkiverse/quarkus-queryable" aria-label="Queryable on GitHub" target="_blank" rel="noopener noreferrer"><img src="github-mark.svg" alt="" width="20" height="20"></a>
+  </nav>
+</header>
+<main class="frame docs-layout">
+  <div class="docs-intro">
+    <p class="label">QUERYABLE</p>
+    <h1>Maven Plugin</h1>
+    <p class="lead">Documentation for the original Maven generator. Generate JAX-RS controllers and Hibernate filters from annotated entities.</p>
+    <a class="secondary" href="https://github.com/queryabledev/queryable" target="_blank" rel="noopener noreferrer">Plugin repository ↗</a>
+  </div>
+  <section class="docs-topics plugin-topics" aria-label="Maven plugin documentation">
+    <details name="plugin-topic" id="installation" open>
+      <summary>Install the Queryable Maven plugin</summary>
+      <div class="topic-content">
+<div class="characteristics-main container">
 
-      <main class="extension-page">
-        <section class="hero extension-hero">
-          <div class="hero-main container">
-            <div class="row align-items-center">
-              <div class="col-lg-8">
-                <div class="hero-slogan">
-                  <h1>Queryable Maven Plugin</h1>
-                  <p class="hero-description">
-                    A separate, source-generating tool for Quarkus applications
-                    using Hibernate ORM with Panache.
-                  </p>
-                </div>
-                <div class="hero-buttons">
-                  <a
-                    href="https://github.com/n-essio/queryable"
-                    class="btn btn-rounded button button-dark"
-                  >Open the plugin repository</a>
-                  <a href="/docs/getting-started.html" class="extension-link">Read the plugin guide</a>
-                </div>
-              </div>
-              <div class="col-lg-4 mt-5 mt-lg-0">
-                <div class="extension-summary">
-                  <strong>Not the Quarkus extension</strong>
-                  <p>
-                    This Maven plugin generates editable Java source files.
-                    Quarkus Queryable is the separate Quarkiverse extension
-                    installed as a project dependency.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="extension-section">
-          <div class="container extension-reading">
-            <p class="extension-lead">
-              The plugin generates JAX-RS controller code and Hibernate filters
-              from annotations on your entities. Generated Java files remain
-              in your project for you to inspect and customize.
-            </p>
-
-            <h2>Configure the plugin</h2>
-            <p>Add it to the <code>build</code> section of your Maven project:</p>
-            <pre><code class="hljs xml">&lt;build&gt;
+              <p><strong>Prerequisites:</strong> an existing Quarkus project using JDK 21 and Hibernate ORM with Panache.</p>
+              <p>For a new project, begin with the complete <a href="#getting-started">Getting Started guide</a>.</p>
+              <p>
+                These instructions describe the Maven plugin, not the
+                <a href="features.html">Quarkus Queryable extension</a>.
+                See the <a href="https://github.com/queryabledev/queryable#readme" target="_blank" rel="noopener noreferrer">plugin repository reference</a>.
+              </p>
+              <h3>Add the plugin</h3>
+              <pre><code class="hljs bash">./mvnw it.n-ess.queryable:queryable-maven-plugin:3.0.17:add</code></pre>
+              <p>Or add it directly to the build section of <code>pom.xml</code>:</p>
+              <pre><code class="hljs xml">&lt;build&gt;
   &lt;plugins&gt;
     &lt;plugin&gt;
-      &lt;groupId&gt;it.n-ess.queryable&lt;/groupId&gt;
-      &lt;artifactId&gt;queryable-maven-plugin&lt;/artifactId&gt;
-      &lt;version&gt;3.0.17&lt;/version&gt;
+    &lt;groupId&gt;it.n-ess.queryable&lt;/groupId&gt;
+    &lt;artifactId&gt;queryable-maven-plugin&lt;/artifactId&gt;
+    &lt;version&gt;3.0.17&lt;/version&gt;
     &lt;/plugin&gt;
   &lt;/plugins&gt;
 &lt;/build&gt;</code></pre>
 
-            <h2 id="migrate">Migrate to Quarkus Queryable</h2>
+              <h5 class="mt-4">Available configuration options</h5>
+              <pre><code class="hljs xml">&lt;configuration&gt;
+    &lt;!-- default is false --&gt;
+    &lt;removeAnnotations&gt;false&lt;/removeAnnotations&gt;
+    &lt;!-- default is {groupId}/model --&gt;
+    &lt;sourceModelDirectory&gt;model&lt;/sourceModelDirectory&gt;
+    &lt;!-- default is {groupId}/service/rs --&gt;
+    &lt;sourceRestDirectory&gt;service/rs&lt;/sourceRestDirectory&gt;
+    &lt;!-- default is false; V3 and V4 --&gt;
+    &lt;useModelSubPackage&gt;false&lt;/useModelSubPackage&gt;
+    &lt;!-- default is src/main/java --&gt;
+    &lt;outputDirectory&gt;src/main/java&lt;/outputDirectory&gt;
+    &lt;!-- default is true --&gt;
+    &lt;logging&gt;true|false&lt;/logging&gt;
+    &lt;!-- default is true --&gt;
+    &lt;overrideAnnotations&gt;true|false&lt;/overrideAnnotations&gt;
+    &lt;!-- default is true --&gt;
+    &lt;overrideSearchMethod&gt;true|false&lt;/overrideSearchMethod&gt;
+&lt;/configuration&gt;</code></pre>
+            </div>
+      </div>
+    </details>
+    <details name="plugin-topic" id="source-generation">
+      <summary>Generate sources</summary>
+      <div class="topic-content">
+<p>Initialize the minimal Queryable API and sample entity once:</p>
+            <pre><code class="hljs bash">./mvnw queryable:install</code></pre>
             <p>
+              This adds our minimal API and creates a sample entity class in <code>{groupId}.{artifactId}.model.Greeting</code>
+              (e.g. <code>it.queryable.awesomeproj.model.Greeting</code>).
+            </p>
+            <h3>Process all model classes</h3>
+            <p>After creating or changing annotated entities, run:</p>
+            <pre><code class="hljs bash">./mvnw queryable:source</code></pre>
+            <p>
+              This adds <code>@FilterDef</code> on your model classes and adds/updates the <code>getSearch</code> method
+              on your REST API controllers (one per entity).
+            </p>
+            <p>
+              Since 3.0.10, REST V3 entity imports use the package declared in the entity source, including model subpackages
+              and custom model packages. Upgrade the plugin and rerun <code>./mvnw queryable:source</code> to repair legacy
+              entity imports in existing services. REST resource packages and application constant imports remain unchanged.
+              See the <a href="https://github.com/n-essio/queryable/releases/tag/3.0.15" target="_blank" rel="noopener noreferrer">3.0.15 release notes</a>.
+            </p>
+            <h3>Process selected model classes</h3>
+            <p>Pass one or more simple class names separated by commas:</p>
+            <pre><code class="hljs bash">./mvnw queryable:source -Dclasses=Customer,Order</code></pre>
+            <p>Since 3.0.16, V3 parses only the selected classes and their local superclasses.
+              Unrelated model files, such as enums and interfaces, are not parsed; only selected classes are regenerated.
+              See the <a href="https://github.com/queryabledev/queryable/releases/tag/3.0.16" target="_blank" rel="noopener noreferrer">3.0.16 release notes</a>.</p>
+            <h3>Exclude selected model classes</h3>
+            <p>Process all eligible model classes except the listed simple class names:</p>
+            <pre><code class="hljs bash">./mvnw queryable:source -DexcludeClasses=Customer,Order</code></pre>
+            <ul>
+              <li>Use simple Java class names, without package names or <code>.java</code>.</li>
+              <li>Whitespace and duplicate names are ignored.</li>
+              <li>Unknown names are ignored.</li>
+              <li>An explicit <code>classes</code> list takes precedence over <code>@QInclude</code>.</li>
+              <li><code>excludeClasses</code> takes precedence over <code>classes</code> and <code>@QInclude</code>.</li>
+              <li>Explicitly excluded classes are not parsed or regenerated.</li>
+              <li><code>@QExclude</code> is always respected.</li>
+            </ul>
+
+            <div class="row mt-4">
+              <div class="col-md-6">
+                <h5>JPA @Entity classes location</h5>
+                <p>The plugin searches for classes extending <code>PanacheEntityBase</code> in <code>{groupId}.{artifactId}.model</code> and its subpackages, or the configured model directory.</p>
+              </div>
+              <div class="col-md-6">
+                <h5>JAX-RS classes location</h5>
+                <p>The plugin searches for <code>@Path @Singleton</code> classes in <code>{groupId}.{artifactId}.service.rs</code> following the pattern <code>{EntityName}ServiceRs</code>.</p>
+              </div>
+            </div>
+      </div>
+    </details>
+    <details name="plugin-topic" id="http-query-parameters">
+      <summary>HTTP query parameter reference</summary>
+      <div class="topic-content">
+        <p>Query parameter conventions for the REST endpoints generated by the Maven plugin.</p>
+        <img class="plugin-api-diagram" src="plugin-api-diagram.png" alt="Queryable API convention diagram" width="1269" height="378" loading="lazy">
+        <h3>Example JPA entity</h3>
+        <pre><code class="language-java">public class Student extends PanacheEntityBase {
+
+    @GeneratedValue(generator = &quot;uuid&quot;)
+    @GenericGenerator(name = &quot;uuid&quot;, strategy = &quot;uuid2&quot;)
+    @Column(name = &quot;uuid&quot;, unique = true)
+    @Id
+    public String uuid;
+    public String name;
+    public String surname;
+    public String tags;
+    // ie: IT, FR, DE
+    public String nationality;
+    public Integer age;
+    public String school_uuid;
+    @JsonFormat(pattern = &quot;yyyy-MM-dd&quot;, timezone = &quot;Europe/Rome&quot;)
+    public LocalDate birthday_date;
+    @JsonFormat(pattern = &quot;yyyy-MM-dd&quot;, timezone = &quot;Europe/Rome&quot;)
+    public LocalDate last_examen_date;
+
+    public boolean active;
+}</code></pre>
+        <h3>like.xxxx</h3>
+        <ul><li>Get <code>/api/v1/users?like.surname=Pizz</code></li><li>Query Condition <code>select * from users where lowercase(surname) = :surname</code></li><li>Query Parameter <code>surname= &#x27;%&#x27;+lowercase(like.surname) +&#x27;%&#x27;</code></li></ul>
+        <h3>obj.xxxx</h3>
+        <ul><li>Get <code>/api/v1/users?obj.nationality=IT</code></li><li>Query Condition <code>select * from users where nationality = :nationality</code></li><li>Query Parameter <code>nationality = obj.nationality</code></li></ul>
+        <h3>obj for list</h3>
+        <ul><li>Get <code>/api/v1/users?obj.nationalities=IT,FR,DE</code></li><li>Query Condition <code>select * from users where nationality IN (:nationality_list)</code></li><li>Query Parameter <code>nationality_list = [ &#x27;IT&#x27;,&#x27;FR&#x27;,&#x27;DE&#x27; ]</code></li></ul>
+        <h3>nil.xxx</h3>
+        <ul><li>Get <code>/api/v1/users?nil.last_examen_date=xxxxx</code></li><li>Query Condition <code>select * from users where last_examen_date IS NOT NULL</code></li></ul>
+        <h3>null.xxx</h3>
+        <ul><li>Get <code>/api/v1/users?null.last_examen_date=2021-01-31</code></li><li>Query Condition <code>select * from users where last_examen_date IS NULL</code></li></ul>
+        <h3>from.xxx &amp;&amp; to.xxx</h3>
+        <ul><li>Get <code>/api/v1/users?from.last_examen_date=2021-01-01&amp;to.last_examen_date=2021-01-31</code></li><li>Query Condition <code>select * from users where last_examen_date &gt;= :from_date AND last_examen_date &lt;: to_date</code></li><li>Query Parameter <code>from_date = from.last_examen_date - to_date=to.last_examen_date</code></li></ul>
+        <h3>Prefixes</h3>
+        <ul><li><code>from, to, like, obj, not, nil</code></li></ul>
+        <h3>pagination parameters</h3>
+        <ul><li><code>startRow: (default is 0)</code></li><li><code>pageSize: (default is 10)</code></li></ul>
+        <h3>Order</h3>
+        <ul><li><code>orderBy</code></li></ul>
+      </div>
+    </details>
+    <details name="plugin-topic" id="model-subpackages">
+      <summary>Mirror model subpackages (V3 and V4, since 3.0.12)</summary>
+      <div class="topic-content">
+<p>Enable this option in the consuming project's plugin configuration:</p>
+            <pre><code class="hljs xml">&lt;plugin&gt;
+    &lt;groupId&gt;it.n-ess.queryable&lt;/groupId&gt;
+    &lt;artifactId&gt;queryable-maven-plugin&lt;/artifactId&gt;
+    &lt;version&gt;3.0.17&lt;/version&gt;
+    &lt;configuration&gt;
+        &lt;useModelSubPackage&gt;true&lt;/useModelSubPackage&gt;
+    &lt;/configuration&gt;
+&lt;/plugin&gt;</code></pre>
+            <p>Run <code>./mvnw queryable:source</code> for V3 or
+              <code>./mvnw queryable:sourcev4</code> for V4.
+              The CLI equivalent is <code>-DuseModelSubPackage=true</code>.
+              The default is <code>false</code>.</p>
+            <table class="table">
+              <thead><tr><th>Entity</th><th>Omitted / false</th><th>true</th></tr></thead>
+              <tbody>
+                <tr><td>xxx.model.Report</td><td>xxx.service.rs.ReportServiceRs</td><td>xxx.service.rs.ReportServiceRs</td></tr>
+                <tr><td>xxx.model.personale.Report</td><td>xxx.service.rs.ReportServiceRs</td><td>xxx.service.rs.personale.ReportServiceRs</td></tr>
+                <tr><td>xxx.model.finance.monthly.Report</td><td>xxx.service.rs.ReportServiceRs</td><td>xxx.service.rs.finance.monthly.ReportServiceRs</td></tr>
+              </tbody>
+            </table>
+            <p>The complete relative entity directory under the configured model root is mirrored;
+              no subpackage name is hard-coded. Sources must follow the usual Java package/directory layout.
+              Class names remain <code>{EntityName}ServiceRs</code>. Root entities, REST URLs,
+              entity packages and application constant imports are unchanged.</p>
+            <p>Custom roots work too: with <code>sourceModelDirectory=domain/entities</code> and
+              <code>sourceRestDirectory=web/rest</code>, an entity in
+              <code>xxx.domain.entities.archive.annual</code> produces a service in
+              <code>xxx.web.rest.archive.annual</code>.</p>
+            <p>Switching the option automatically relocates an existing service in either direction.
+              Manual methods, <code>@QExclude</code> controls and V3 <code>@QPreservedFilter</code>
+              hooks survive. The old source is removed only after the destination is successfully written. Since 3.0.13, empty leftover directories under the REST root are deleted so flattened projects do not keep empty <code>service.rs</code> subpackages.
+              If both locations already contain a service, generation fails without overwriting either copy.</p>
+            <p><strong>Migration:</strong> review the diff. Update imports or fully qualified references in
+              other classes, and dependencies on old package-local helpers, in the consuming project.
+              The generator relocates the service, not arbitrary application code.
+              Discovery still uses simple entity names; duplicate entity simple names are not newly supported.</p>
+      </div>
+    </details>
+    <details name="plugin-topic" id="qeex">
+      <summary>QEEX: REST Error Catalogs</summary>
+      <div class="topic-content">
+<p>QEEX is an optional source generator for typed REST exceptions, separate from entity filters. An annotated interface becomes an application-scoped CDI implementation. Inject the interface and throw a returned <code>QeexWebException</code> to expose a structured JSON error.</p>
+            <p>Follow the <a href="#qeex-example">complete customer-error example</a> for a catalog, endpoint, curl request and expected HTTP 404 response.</p>
+
+            <h3>Installation and generation</h3>
+            <p>After initializing the minimal API with <code>queryable:install</code>, install QEEX support:</p>
+            <pre><code class="hljs bash">./mvnw queryable:qeexinstall</code></pre>
+            <p><strong>Warning:</strong> installation deletes and replaces <code>{groupId}.api.service.RsResponseService</code>. Preserve customizations before running or rerunning it.</p>
+            <p>The goal creates <code>QeexConfig</code>, <code>QeexExceptionBundle</code>, <code>QeexMessage</code>, <code>QeexWebException</code>, <code>LanguageInterceptor</code> and the two exception mappers under <code>{groupId}.api.qeex</code>, plus a sample <code>{groupId}.{artifactId}.service.exception.ExceptionBundle</code>.</p>
+            <p>After editing the catalog, generate its implementation:</p>
+            <pre><code class="hljs bash">./mvnw queryable:qeexsource</code></pre>
+            <p>This scans annotated interfaces under <code>src/main/java</code> and generates <code>{InterfaceName}Impl</code> alongside each interface. Edit the interface, not the generated implementation. Rerun after catalog changes; <code>queryable:source</code> does not perform this generation.</p>
+
+            <h3>Configuration</h3>
+            <p>Keep <code>src/main/resources/application.properties</code> present during generation and explicitly configure the defaults read by the catch-all mapper:</p>
+            <pre><code class="hljs properties">qeex.project=AWESOME
+qeex.default.id=100
+qeex.default.code=500
+qeex.default.message=Unexpected application error
+qeex.default.language=en</code></pre>
+            <ul>
+              <li><code>qeex.project</code> overrides the project name declared on the interface.</li>
+              <li><code>qeex.default.code</code>, <code>qeex.default.message</code> and <code>qeex.default.language</code> control the catch-all mapper. Several values are read using <code>Optional.get()</code>; do not leave them unset.</li>
+              <li><code>qeex.default.id</code> is parsed but is not assigned by the catch-all mapper, whose current ID is 0.</li>
+              <li>Although <code>QeexConfig</code> defines <code>qeex.messages[...]</code> overrides and translation helpers, generated catalog methods do not call them. Their messages and statuses come directly from annotations.</li>
+            </ul>
+
+            <h3>Annotation reference</h3>
+            <p>These annotations are generated in the consuming application's <code>{groupId}.api.qeex.annotations</code> package, not in <code>it.ness.queryable.annotations</code>.</p>
+            <h4><code>@QeexExceptionBundle</code></h4>
+            <p>Apply to an interface. Required attributes: <code>project</code> and <code>language</code>. Other declared attributes: <code>id</code> (default 100), <code>code</code> (default 400), <code>message</code> (default empty).</p>
+            <p>Generation uses <code>project</code> and the starting <code>id</code>; it does not apply the bundle's <code>code</code>, <code>message</code> or <code>language</code> as runtime defaults.</p>
+            <h4><code>@QeexMessage</code></h4>
+            <p>Apply to methods returning <code>QeexWebException</code>. Use explicit <code>id</code>, HTTP <code>code</code> and <code>message</code>. Parameters are interpolated using Java <code>String.format</code>, in declaration order.</p>
+            <pre><code class="hljs java">@QeexMessage(id = 101, code = 404, message = "Customer %s not found")
+QeexWebException customerNotFound(String customerCode);</code></pre>
+            <p>The annotation declares defaults of <code>id = -1</code>, <code>code = 400</code> and an empty message. The source generator reads explicit literals: an omitted ID is allocated starting at the bundle's <code>id + 1</code>, and an omitted method status generates 500. Explicit IDs avoid changes to the client contract when methods are reordered.</p>
+
+            <h3>HTTP contract and current limitations</h3>
+            <p><code>QeexWebException</code> is a checked exception. Let it propagate out of a REST endpoint (declare <code>throws QeexWebException</code>) so <code>QuarkusWebExceptionProvider</code> returns its HTTP <code>code</code> and these JSON fields:</p>
+            <pre><code class="hljs json">{
+  "projectName": "AWESOME",
+  "id": 101,
+  "code": 404,
+  "message": "Customer C001 not found",
+  "language": "en"
+}</code></pre>
+            <ul>
+              <li>QEEX-aware <code>RsResponseService.jsonErrorMessageResponse</code> and <code>jsonMessageResponse</code> instead return HTTP 500 for QEEX errors, regardless of the payload's <code>code</code>.</li>
+              <li>The custom <code>language</code> header is not <code>Accept-Language</code> and does not automatically translate messages. Generated methods fall back to <code>en</code>.</li>
+              <li><code>LanguageInterceptor</code> retains mutable language state in an application-scoped bean and does not clear it for requests without a header. It is unsafe for per-request language isolation, including concurrent requests.</li>
+              <li>The exception mapper concatenates JSON without escaping message arguments. Quotes, backslashes and control characters can produce invalid JSON; address serialization before using arbitrary user input.</li>
+              <li><code>QuarkusWebDefaultExceptionProvider</code> handles non-QEEX exceptions using the configured default status and message, with error ID 0. Review this global policy before enabling QEEX in an existing application.</li>
+            </ul>
+      </div>
+    </details>
+    <details name="plugin-topic" id="annotations">
+      <summary>Q Annotations</summary>
+      <div class="topic-content">
+<div class="characteristics-main container">
+
+              <p>Annotations can be applied to classes or fields; by themselves they have no effect at runtime — they are used by the Maven plugin for code generation.</p>
+
+              <div class="row">
+                <div class="characteristic-item col-lg-4">
+                  <span class="characteristic-item-icon"><i class="las la-tag la-2x"></i></span>
+                  <h5>Field-level</h5>
+                  <p>Q, QLike, QLikeList, QList, QLogicalDelete, QNil, QNotNil, QT</p>
+                </div>
+                <div class="characteristic-item col-lg-4">
+                  <span class="characteristic-item-icon"><i class="las la-layer-group la-2x"></i></span>
+                  <h5>Class-level</h5>
+                  <p>Q, QExclude, QInclude, QOrderBy, QRs</p>
+                </div>
+                <div class="characteristic-item col-lg-4">
+                  <span class="characteristic-item-icon"><i class="las la-cogs la-2x"></i></span>
+                  <h5>Test</h5>
+                  <p>QT — describe test values for generated test stubs.</p>
+                </div>
+              </div>
+            </div>
+      </div>
+    </details>
+    <details name="plugin-topic" id="annotation-reference">
+      <summary>Annotation reference</summary>
+      <div class="topic-content">
+<h3>@Q annotation</h3>
+            <p>Can be used on: <code>String</code>, enums, <code>LocalDateTime</code>, <code>LocalDate</code>, <code>Date</code>, <code>Boolean</code>, <code>boolean</code>, <code>BigDecimal</code>, <code>Integer</code>, <code>Long</code>.</p>
+
+            <h5 class="mt-4">String</h5>
+            <pre><code class="hljs java">@Q
+public String code;</code></pre>
+            <p>Generates in model:</p>
+            <pre><code class="hljs java">@FilterDef(name = "XXX.obj.code", parameters = @ParamDef(name = "code", type = String.class))
+@Filter(name = "XXX.obj.code", condition = "code = :code")</code></pre>
+            <p>Generates in REST controller:</p>
+            <pre><code class="hljs java">if (nn("obj.code")) {
+    search.filter("XXX.obj.code", Map.of("code", get("obj.code")));
+}</code></pre>
+
+            <h5 class="mt-4">Enum</h5>
+            <pre><code class="hljs java">@Enumerated(EnumType.STRING)
+@Q
+public MovementReason movementReason;</code></pre>
+            <pre><code class="hljs java">if (nn("obj.movementReason")) {
+    search.filter("XXX.obj.movementReason", Map.of("movementReason", get("obj.movementReason")));
+}</code></pre>
+            <p>With <code>QOption.EXECUTE_ALWAYS</code>:</p>
+            <pre><code class="hljs java">@Enumerated(EnumType.STRING)
+@Q(condition = "BLANK_DELIVERY", options = {QOption.EXECUTE_ALWAYS})
+public OperationType operationType;</code></pre>
+            <pre><code class="hljs java">search.filter("XXX.obj.operationType", Map.of("operationType", "BLANK_DELIVERY"));</code></pre>
+
+            <h5 class="mt-4">LocalDateTime / LocalDate / Date</h5>
+            <pre><code class="hljs java">@JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss", timezone = "Europe/Rome")
+@Q
+public LocalDateTime execution_date;</code></pre>
+            <p>Generates two FilterDefs (<code>from.</code> and <code>to.</code>):</p>
+            <pre><code class="hljs java">if (nn("from.execution_date")) {
+    LocalDateTime date = LocalDateTime.parse(get("from.execution_date"));
+    search.filter("XXX.from.execution_date", Map.of("execution_date", date));
+}
+if (nn("to.execution_date")) {
+    LocalDateTime date = LocalDateTime.parse(get("to.execution_date"));
+    search.filter("XXX.to.execution_date", Map.of("execution_date", date));
+}</code></pre>
+
+            <h5 class="mt-4">BigDecimal</h5>
+            <pre><code class="hljs java">@Q
+public BigDecimal weight;</code></pre>
+            <pre><code class="hljs java">if (nn("obj.weight")) {
+    BigDecimal numberof = new BigDecimal(get("obj.weight"));
+    search.filter("XXX.obj.weight", Map.of("weight", numberof));
+}</code></pre>
+
+            <h5 class="mt-4">Integer</h5>
+            <pre><code class="hljs java">@Q
+public Integer quantity;</code></pre>
+            <pre><code class="hljs java">if (nn("obj.quantity")) {
+    Integer numberof = _integer("obj.quantity");
+    search.filter("XXX.obj.quantity", Map.of("quantity", numberof));
+}</code></pre>
+
+            <h5 class="mt-4">Long</h5>
+            <pre><code class="hljs java">@Q
+public Long quantity;</code></pre>
+            <pre><code class="hljs java">if (nn("obj.quantity")) {
+    Long numberof = _long("obj.quantity");
+    search.filter("XXX.obj.quantity", Map.of("quantity", numberof));
+}</code></pre>
+
+            <h5 class="mt-4">Boolean</h5>
+            <pre><code class="hljs java">@Q(prefix = "not")
+public boolean default_template;</code></pre>
+            <pre><code class="hljs java">if (nn("not.default_template")) {
+    Boolean valueof = _boolean("not.default_template");
+    search.filter("XXX.not.default_template", Map.of("default_template", valueof));
+}</code></pre>
+            <p>With a fixed condition:</p>
+            <pre><code class="hljs java">@Q(prefix = "not", condition = "false")
+public boolean default_template;</code></pre>
+            <pre><code class="hljs java">if (nn("not.default_template")) {
+    search.filter("XXX.not.default_template", Map.of("not.default_template", false));
+}</code></pre>
+
+            <hr class="my-5" />
+
+            <h3>@QNil / @QNotNil</h3>
+            <pre><code class="hljs java">@QNil
+@QNotNil
+public String executor;</code></pre>
+            <pre><code class="hljs java">@FilterDef(name = "XXX.nil.executor")
+@Filter(name = "XXX.nil.executor", condition = "executor IS NULL")
+@FilterDef(name = "XXX.notNil.executor")
+@Filter(name = "XXX.notNil.executor", condition = "executor IS NOT NULL")</code></pre>
+            <pre><code class="hljs java">if (nn("nil.executor")) {
+    search.filter("XXX.nil.executor");
+}
+if (nn("notNil.executor")) {
+    search.filter("XXX.notNil.executor");
+}</code></pre>
+
+            <hr class="my-5" />
+
+            <h3>@QList</h3>
+            <p>The generated <code>@ParamDef</code> uses the field's effective type: <code>String</code>, <code>Integer</code>, <code>Long</code>, <code>BigInteger</code>, or <code>BigDecimal</code>. Comma-separated query values are converted to the matching Java type.</p>
+            <h5>String field</h5>
+            <pre><code class="hljs java">@QList
+public String uuid;</code></pre>
+            <pre><code class="hljs java">if (nn("obj.uuids")) {
+    search.filter("XXX.obj.uuids", Map.of("uuids", asList("obj.uuids")));
+}</code></pre>
+            <h5>Integer field</h5>
+            <pre><code class="hljs java">@QList
+public Integer id;</code></pre>
+            <pre><code class="hljs java">if (nn("obj.uuids")) {
+    search.filter("XXX.obj.uuids", Map.of("uuids", asIntegerList("obj.uuids")));
+}</code></pre>
+            <h5>Long field</h5>
+            <pre><code class="hljs java">@QList
+public Long id;</code></pre>
+            <pre><code class="hljs java">if (nn("obj.uuids")) {
+    search.filter("XXX.obj.uuids", Map.of("uuids", asLongList("obj.uuids")));
+}</code></pre>
+            <h5>BigInteger field</h5>
+            <pre><code class="hljs java">@QList
+      public BigInteger id;</code></pre>
+            <h5>BigDecimal field</h5>
+            <pre><code class="hljs java">@QList
+public BigDecimal amount;</code></pre>
+            <pre><code class="hljs java">if (nn("obj.amounts")) {
+    search.filter("XXX.obj.amounts", Map.of("amounts", asBigDecimalList("obj.amounts")));
+}</code></pre>
+
+            <hr class="my-5" />
+
+            <h3>@QLikeList</h3>
+            <pre><code class="hljs java">@QLikeList
+public String tags;</code></pre>
+            <pre><code class="hljs java">String query = null;
+Map&lt;String, Object&gt; params = null;
+if (nn("like.tags")) {
+    String[] tags = get("like.tags").split(",");
+    StringBuilder sb = new StringBuilder();
+    if (null == params) { params = new HashMap&lt;&gt;(); }
+    for (int i = 0; i &lt; tags.length; i++) {
+        final String paramName = String.format("tags%d", i);
+        sb.append(String.format("tags LIKE :%s", paramName));
+        params.put(paramName, tags[i]);
+        if (i &lt; tags.length - 1) { sb.append(" OR "); }
+    }
+    query = (null == query) ? sb.toString() : query + " OR " + sb.toString();
+}
+PanacheQuery&lt;CostCenter&gt; search;
+Sort sort = sort(orderBy);
+if (sort != null) {
+    search = CostCenter.find(query, sort, params);
+} else {
+    search = CostCenter.find(query, params);
+}</code></pre>
+
+            <hr class="my-5" />
+
+            <h3>@QLogicalDelete</h3>
+            <pre><code class="hljs java">@QLogicalDelete
+public boolean active = true;</code></pre>
+            <pre><code class="hljs java">search.filter("XXX.obj.active", Map.of("active", true));</code></pre>
+
+            <hr class="my-5" />
+
+            <h3>@QInclude / @QExclude (class level)</h3>
+            <p>
+              <strong>@QInclude</strong> — used on class level to select a class for FilterDef generation. If used, all other classes are ignored.<br/>
+              <strong>@QExclude</strong> — used on class level to deselect a class from FilterDef generation.
+            </p>
+
+            <hr class="my-5" />
+
+            <h3 id="preserve-filters">@QPreserveFilters / @QPreservedFilter (V3, since 3.0.11)</h3>
+            <p>Import both annotations from <code>it.ness.queryable.annotations</code>.
+              Protect manual Hibernate definitions by listing complete, exact, case-sensitive literal names on the entity:</p>
+            <pre><code class="hljs java">@Entity
+@QPreserveFilters({"Customer.obj.name"})
+@FilterDef(name = "Customer.obj.name",
+    parameters = @ParamDef(name = "manualName", type = String.class))
+@Filter(name = "Customer.obj.name", condition = "lower(name) = :manualName")
+public class Customer extends PanacheEntityBase {
+    @Id public String uuid;
+    @Q public String name;
+    @Q public String code;
+}</code></pre>
+            <p>Before regenerating, move the corresponding inline custom block from
+              <code>CustomerServiceRs.getSearch()</code> into a manual service method:</p>
+            <pre><code class="hljs java">@QPreservedFilter("Customer.obj.name")
+private void applyManualName(PanacheQuery&lt;Customer&gt; search) {
+    if (nn("obj.name")) {
+        String name = get("obj.name").toLowerCase(java.util.Locale.ROOT);
+        search.filter("Customer.obj.name", Map.of("manualName", name));
+    }
+}</code></pre>
+            <p>Run <code>./mvnw queryable:source</code>. The generator preserves the named
+              <code>@FilterDef</code> and <code>@Filter</code>, skips their automatic REST block,
+              regenerates other filters, and calls <code>applyManualName(search)</code> after
+              automatic filters and before returning the query. It does not rewrite the manual method.</p>
+            <ul>
+              <li>Use literal names, not constants or expressions. Duplicate entity entries are deduplicated;
+                blank names are rejected. Source formatting may be normalized.</li>
+              <li>Both Hibernate annotations must already exist on the entity. Repeated annotations and
+                <code>@FilterDefs</code> / <code>@Filters</code> containers are supported for protected definitions.</li>
+              <li>Protection wins over field and class-level Queryable annotations. List filters use their
+                plural names. Temporal bounds are independent: preserving <code>Customer.from.createdAt</code>
+                does not suppress <code>Customer.to.createdAt</code> or <code>Customer.obj.createdAt</code>.</li>
+              <li>A hook must be a concrete non-static <code>void</code> method declared in the service,
+                taking exactly one <code>PanacheQuery&lt;Customer&gt;</code> parameter. Checked exceptions
+                are allowed. Hooks run in source declaration order, with at most one per filter.</li>
+              <li>Unknown hook names, duplicate bindings, invalid signatures and missing definitions fail
+                generation before rewriting that entity or service. V3 generation errors fail the Maven goal.</li>
+              <li>Without a hook the definition remains, but the filter is not automatically activated;
+                generation warns. New services do not receive invented manual logic.</li>
+              <li>Existing inline blocks are not automatically extracted. Move them into annotated methods
+                first, or use <code>@QExclude</code> on <code>getSearch()</code> to preserve the entire method.</li>
+              <li>Hooks apply Hibernate filters after query creation, not pre-query HQL transformations.
+                V4 generation is unchanged.</li>
+            </ul>
+
+            <hr class="my-5" />
+
+            <h3>@QT — Test Builder</h3>
+            <p>Use <code>@QT</code> to describe test values and override defaults for generated test stub classes.</p>
+            <pre><code class="hljs java">@QT(defaultValue = "default_fiscal_code", updatedValue = "updated_fiscal_code")
+public String fiscal_code;</code></pre>
+            <p>Generate test classes with:</p>
+            <pre><code class="hljs bash">./mvnw queryable:testsources</code></pre>
+            <p>Default values used when <code>@QT</code> is not applied:</p>
+            <ul>
+              <li><code>String</code>: <code>"defaultValue_" + fieldName</code> / <code>"updatedValue_" + fieldName</code></li>
+              <li><code>int</code>, <code>Integer</code>, <code>long</code>, <code>Long</code>: <code>0</code> / <code>1</code></li>
+              <li><code>boolean</code>, <code>Boolean</code>: <code>false</code> / <code>true</code></li>
+              <li><code>LocalDateTime</code>: <code>LocalDateTime.now()</code> / <code>LocalDateTime.now().plusDays(1)</code></li>
+              <li><code>LocalDate</code>: <code>LocalDate.now()</code> / <code>LocalDate.now().plusDays(1)</code></li>
+              <li><code>BigDecimal</code>: <code>0</code> / <code>1</code></li>
+            </ul>
+      </div>
+    </details>
+    <details name="plugin-topic" id="getting-started">
+      <summary>Scenario</summary>
+      <div class="topic-content">
+<p>
+              Normally we use the following paradigm to develop a Quarkus REST app
+              (see our <a href="#http-query-parameters">API rules</a>).
+            </p>
+
+            <h5 class="mt-4">1 – Write entities with Hibernate filters</h5>
+            <p>
+              Official documentation:
+              <a href="https://docs.jboss.org/hibernate/orm/6.2/userguide/html_single/Hibernate_User_Guide.html#pc-filter" target="_blank" rel="noopener noreferrer">Hibernate_User_Guide#pc-filter</a> &nbsp;|&nbsp;
+              <a href="https://thorben-janssen.com/hibernate-filter/" target="_blank" rel="noopener noreferrer">Hibernate @Filter (Thorben Janssen)</a>
+            </p>
+            <pre><code class="hljs java">@Entity
+@Table(name = "customers")
+
+@FilterDef(name = "Customer.obj.code", parameters = @ParamDef(name = "code", type = String.class))
+@Filter(name = "Customer.obj.code", condition = "code = :code")
+
+@FilterDef(name = "Customer.like.name", parameters = @ParamDef(name = "name", type = String.class))
+@Filter(name = "Customer.like.name", condition = "lower(name) LIKE :name")
+
+@FilterDef(name = "Customer.obj.active", parameters = @ParamDef(name = "active", type = Boolean.class))
+@Filter(name = "Customer.obj.active", condition = "active = :active")
+
+public class Customer extends PanacheEntityBase {
+
+    @GeneratedValue(generator = "uuid")
+    @GenericGenerator(name = "uuid", strategy = "uuid2")
+    @Column(name = "uuid", unique = true)
+    @Id
+    public String uuid;
+    public String code;
+    public String name;
+    public boolean active;
+    public String ldap_group;
+    public String mail;
+}</code></pre>
+
+            <h5 class="mt-4">2 – Write one REST controller per entity</h5>
+            <pre><code class="hljs java">@Path("/api/v1/customers")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@Singleton
+public class CustomerServiceRs extends RsRepositoryServiceV3&lt;Customer, String&gt; {
+
+    public CustomerServiceRs() {
+        super(Customer.class);
+    }
+
+    @Override
+    protected String getDefaultOrderBy() {
+        return "name asc";
+    }
+
+    @Override
+    public PanacheQuery&lt;Customer&gt; getSearch(String orderBy) throws Exception {
+        PanacheQuery&lt;Customer&gt; search;
+        Sort sort = sort(orderBy);
+
+        if (sort != null) {
+            search = Customer.find(null, sort);
+        } else {
+            search = Customer.find(null);
+        }
+        if (nn("obj.code")) {
+            search.filter("Customer.obj.code", Map.of("code", get("obj.code")));
+        }
+        if (nn("like.name")) {
+            search.filter("Customer.like.name", Map.of("name", likeParamToLowerCase("like.name")));
+        }
+        search.filter("Customer.obj.active", Map.of("active", true));
+        return search;
+    }
+}</code></pre>
+
+            <h5 class="mt-4">3 – Query the API</h5>
+            <pre><code class="hljs bash">https://prj.n-ess.it/api/v1/customers?obj.code=xxxx&amp;like.name=yyyy</code></pre>
+            <p>You can find more examples in the <a href="#http-query-parameters">API rules page</a>.</p>
+            <p>The boring process that Queryable automates:</p>
+            <ul>
+              <li>the writing of Hibernate filters</li>
+              <li>the writing of search conditions using query parameters — with our annotation set, generated at request using a Maven goal!</li>
+            </ul>
+      </div>
+    </details>
+    <details name="plugin-topic" id="quarkus-setup">
+      <summary>Quarkus Project Setup</summary>
+      <div class="topic-content">
+        <p>Quick start from the command line:</p>
+<pre><code class="hljs bash">mvn io.quarkus.platform:quarkus-maven-plugin:3.39.5:create \
+  -DprojectGroupId=it.queryable \
+  -DprojectArtifactId=awesomeproj \
+  -Dextensions="jdbc-postgresql,resteasy-jackson,hibernate-orm-panache" \
+  -Dpath="/awesomeproj" \
+  -DnoCode
+cd awesomeproj</code></pre>
+<div class="characteristics-main container">
+
+              <p><strong>Prerequisites:</strong> JDK 21</p>
+              <p>Start a Maven project: <a href="https://quarkus.io/guides/getting-started" target="_blank" rel="noopener noreferrer">https://quarkus.io/guides/getting-started</a></p>
+              <pre><code class="hljs bash">mvn io.quarkus.platform:quarkus-maven-plugin:3.39.5:create \
+        -DprojectGroupId=it.queryable \
+        -DprojectArtifactId=awesomeproj \
+        -Dextensions="jdbc-postgresql,resteasy-jackson,hibernate-orm-panache" \
+        -Dpath="/awesomeproj" \
+        -DnoCode
+cd awesomeproj</code></pre>
+
+              <p>Following the <a href="https://quarkus.io/guides/hibernate-orm-panache" target="_blank" rel="noopener noreferrer">Hibernate + Panache guide</a>, add these dependencies to your <code>pom.xml</code>:</p>
+              <pre><code class="hljs xml">&lt;!-- Jackson Mapper --&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;io.quarkus&lt;/groupId&gt;
+  &lt;artifactId&gt;quarkus-resteasy-jackson&lt;/artifactId&gt;
+&lt;/dependency&gt;
+
+&lt;!-- Hibernate ORM specific dependencies --&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;io.quarkus&lt;/groupId&gt;
+    &lt;artifactId&gt;quarkus-hibernate-orm-panache&lt;/artifactId&gt;
+&lt;/dependency&gt;
+
+&lt;!-- JDBC driver dependencies --&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;io.quarkus&lt;/groupId&gt;
+    &lt;artifactId&gt;quarkus-jdbc-postgresql&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+
+              <h4 class="mt-4">Add Queryable to your project</h4>
+              <pre><code class="hljs bash">./mvnw it.n-ess.queryable:queryable-maven-plugin:3.0.17:add</code></pre>
+              <p>or directly in <code>pom.xml</code>:</p>
+              <pre><code class="hljs xml">&lt;dependency&gt;
+    &lt;groupId&gt;it.n-ess.queryable&lt;/groupId&gt;
+    &lt;artifactId&gt;queryable-maven-plugin&lt;/artifactId&gt;
+    &lt;version&gt;3.0.17&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+
+              <p>In the build section add the plugin:</p>
+              <pre><code class="hljs xml">&lt;build&gt;
+    &lt;plugins&gt;
+        &lt;plugin&gt;
+            &lt;groupId&gt;it.n-ess.queryable&lt;/groupId&gt;
+            &lt;artifactId&gt;queryable-maven-plugin&lt;/artifactId&gt;
+            &lt;version&gt;3.0.17&lt;/version&gt;
+        &lt;/plugin&gt;
+    &lt;/plugins&gt;
+&lt;/build&gt;</code></pre>
+
+              <h5 class="mt-4">Available configuration options</h5>
+              <pre><code class="hljs xml">&lt;configuration&gt;
+    &lt;!-- default is false --&gt;
+    &lt;removeAnnotations&gt;false&lt;/removeAnnotations&gt;
+    &lt;!-- default is {groupId}/model --&gt;
+    &lt;sourceModelDirectory&gt;model&lt;/sourceModelDirectory&gt;
+    &lt;!-- default is {groupId}/service/rs --&gt;
+    &lt;sourceRestDirectory&gt;service/rs&lt;/sourceRestDirectory&gt;
+    &lt;!-- default is false; V3 and V4 --&gt;
+    &lt;useModelSubPackage&gt;false&lt;/useModelSubPackage&gt;
+    &lt;!-- default is src/main/java --&gt;
+    &lt;outputDirectory&gt;src/main/java&lt;/outputDirectory&gt;
+    &lt;!-- default is true --&gt;
+    &lt;logging&gt;true|false&lt;/logging&gt;
+    &lt;!-- default is true --&gt;
+    &lt;overrideAnnotations&gt;true|false&lt;/overrideAnnotations&gt;
+    &lt;!-- default is true --&gt;
+    &lt;overrideSearchMethod&gt;true|false&lt;/overrideSearchMethod&gt;
+&lt;/configuration&gt;</code></pre>
+            </div>
+      </div>
+    </details>
+    <details name="plugin-topic" id="first-entities">
+      <summary>And then?! Start to write your entities!</summary>
+      <div class="topic-content">
+<p>Before editing your entities, run:</p>
+            <pre><code class="hljs bash">./mvnw queryable:install</code></pre>
+            <p>
+              This adds our minimal API and creates a sample entity class in <code>{groupId}.{artifactId}.model.Greeting</code>
+              (e.g. <code>it.queryable.awesomeproj.model.Greeting</code>).
+            </p>
+            <p>After creating your annotated entities, run:</p>
+            <pre><code class="hljs bash">./mvnw queryable:source</code></pre>
+            <p>
+              This adds <code>@FilterDef</code> on your model classes and adds/updates the <code>getSearch</code> method
+              on your REST API controllers (one per entity).
+            </p>
+            <p>To process only selected model classes, pass their simple names separated by commas:</p>
+            <pre><code class="hljs bash">./mvnw queryable:source -Dclasses=Customer,Order</code></pre>
+            <p>Since 3.0.16, V3 parses only the selected classes and their local superclasses;
+              unrelated model files are ignored, and only selected classes are regenerated.
+              See the <a href="#source-generation">selection and exclusion rules</a>.</p>
+
+            <div class="row mt-4">
+              <div class="col-md-6">
+                <h5>JPA @Entity classes location</h5>
+                <p>The plugin searches for classes extending <code>PanacheEntityBase</code> in <code>{groupId}.{artifactId}.model</code> and its subpackages, or the configured model directory. Since 3.0.10, REST V3 imports use each entity's declared package; rerun <code>queryable:source</code> after upgrading to repair legacy imports.</p>
+                <p>Since 3.0.12, enable <code>&lt;useModelSubPackage&gt;true&lt;/useModelSubPackage&gt;</code>
+                  to mirror model subpackages in V3 and V4 REST service packages, including multiple levels.
+                  Default false keeps services flat. Existing services are relocated when switching the option. Since 3.0.13 empty leftover REST directories are removed after relocation.
+                  See <a href="#model-subpackages">configuration and migration notes</a>.</p>
+                <p>Since 3.0.11, protect manual V3 filters with <code>@QPreserveFilters</code>
+                  and link service methods using <code>@QPreservedFilter</code>.
+                  Move custom inline blocks out of <code>getSearch()</code> before regenerating.
+                  See the <a href="#preserve-filters">manual filter preservation guide</a>.</p>
+              </div>
+              <div class="col-md-6">
+                <h5>JAX-RS classes location</h5>
+                <p>The plugin searches for <code>@Path @Singleton</code> classes in <code>{groupId}.{artifactId}.service.rs</code> following the pattern <code>{EntityName}ServiceRs</code>.</p>
+              </div>
+            </div>
+            <p class="mt-4">For more information, see the <a href="#installation">Documentation</a>.</p>
+      </div>
+    </details>
+    <details name="plugin-topic" id="qeex-example">
+      <summary>Optional QEEX: REST Error Catalog</summary>
+      <div class="topic-content">
+<p>QEEX is the optional exception-generation part of Queryable. It turns an annotated Java interface into a CDI bean whose methods create <code>QeexWebException</code> instances. REST exception mappers expose a project name, stable error ID, HTTP status, message and language label as JSON. It is independent of entity-filter generation.</p>
+
+            <h3>1. Install the support classes</h3>
+            <p>From the <code>awesomeproj</code> directory created above, after <code>queryable:install</code>, run:</p>
+            <pre><code class="hljs bash">./mvnw queryable:qeexinstall</code></pre>
+            <p>This creates annotations, configuration, a request filter and exception mappers under <code>it.queryable.api.qeex</code>, plus a sample <code>it.queryable.awesomeproj.service.exception.ExceptionBundle</code>.</p>
+            <p><strong>Warning:</strong> <code>qeexinstall</code> deletes and replaces <code>it.queryable.api.service.RsResponseService</code> with the QEEX-aware template. Review or back up local customizations before running it, including on subsequent installations.</p>
+
+            <h3>2. Configure the application</h3>
+            <p>Add these entries to <code>src/main/resources/application.properties</code>, preserving your database configuration:</p>
+            <pre><code class="hljs properties">qeex.project=AWESOME
+qeex.default.id=100
+qeex.default.code=500
+qeex.default.message=Unexpected application error
+qeex.default.language=en</code></pre>
+            <p>Keep this file present during generation. Set defaults explicitly: the catch-all exception mapper reads several of them using <code>Optional.get()</code>. <code>qeex.project</code> overrides the project name declared on the bundle.</p>
+
+            <h3>3. Define an error catalog</h3>
+            <p>Replace the installed sample at <code>src/main/java/it/queryable/awesomeproj/service/exception/ExceptionBundle.java</code> with:</p>
+            <pre><code class="hljs java">package it.queryable.awesomeproj.service.exception;
+
+import it.queryable.api.qeex.annotations.QeexExceptionBundle;
+import it.queryable.api.qeex.annotations.QeexMessage;
+import it.queryable.api.qeex.exceptions.QeexWebException;
+
+@QeexExceptionBundle(project = "AWESOME", language = "en")
+public interface ExceptionBundle {
+
+    @QeexMessage(id = 101, code = 404, message = "Customer %s not found")
+    QeexWebException customerNotFound(String customerCode);
+
+    @QeexMessage(id = 102, code = 409, message = "Customer %s is inactive")
+    QeexWebException customerInactive(String customerCode);
+}</code></pre>
+            <p><code>id</code> is the application error identifier; <code>code</code> is the HTTP status. Arguments use Java <code>String.format</code> placeholders in method-parameter order. Use explicit IDs and statuses for a stable client contract: omitted IDs start at the bundle's <code>id + 1</code> (101 by default), while an omitted method <code>code</code> currently generates 500, not the annotation's declared default of 400.</p>
+            <pre><code class="hljs bash">./mvnw queryable:qeexsource</code></pre>
+            <p>The goal scans annotated interfaces under <code>src/main/java</code> and creates <code>ExceptionBundleImpl</code> next to the interface. Edit the interface, not the generated implementation, and rerun <code>qeexsource</code> after catalog changes. This is a separate goal from <code>queryable:source</code>.</p>
+
+            <h3>4. Throw an error from a REST endpoint</h3>
+            <p>Create <code>src/main/java/it/queryable/awesomeproj/service/rs/CustomerErrorDemoRs.java</code>:</p>
+            <pre><code class="hljs java">package it.queryable.awesomeproj.service.rs;
+
+import it.queryable.api.qeex.exceptions.QeexWebException;
+import it.queryable.awesomeproj.service.exception.ExceptionBundle;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+
+@Path("/api/v1/qeex-demo/customers")
+@Produces(MediaType.APPLICATION_JSON)
+public class CustomerErrorDemoRs {
+
+    @Inject
+    ExceptionBundle errors;
+
+    @GET
+    @Path("/{code}")
+    public void findCustomer(@PathParam("code") String customerCode)
+            throws QeexWebException {
+        throw errors.customerNotFound(customerCode);
+    }
+}</code></pre>
+            <p>This endpoint deliberately always throws an error without querying the database. In a real service, throw it only when the lookup fails. The separate demo path avoids conflicts with generated customer endpoints.</p>
+            <p>Start the application with <code>./mvnw quarkus:dev</code>, then call:</p>
+            <pre><code class="hljs bash">curl -i -H 'language: en' \
+  http://localhost:8080/api/v1/qeex-demo/customers/C001</code></pre>
+            <p>Expected HTTP status: <strong>404</strong>. Expected JSON body:</p>
+            <pre><code class="hljs json">{
+  "projectName": "AWESOME",
+  "id": 101,
+  "code": 404,
+  "message": "Customer C001 not found",
+  "language": "en"
+}</code></pre>
+
+            <h3>Current limitations</h3>
+            <ul>
+              <li>Throw the exception out of the endpoint to use its HTTP status through <code>QuarkusWebExceptionProvider</code>. Controller paths that catch it and call <code>RsResponseService.jsonErrorMessageResponse</code> or <code>jsonMessageResponse</code> return HTTP 500 for QEEX errors, even when the JSON <code>code</code> is 404 or 409.</li>
+              <li>Generated methods use annotation messages and statuses directly. They do not call the override and translation helpers in <code>QeexConfig</code>; do not expect <code>qeex.messages[...]</code> overrides or automatic translation to change this example.</li>
+              <li>The filter reads the custom <code>language</code> header, not <code>Accept-Language</code>. Generated methods fall back to <code>en</code>, not the bundle's language or <code>qeex.default.language</code>. The application-scoped filter stores mutable language state and does not clear it when the header is missing. Sending <code>language: en</code> explicitly does not fix concurrent-request isolation.</li>
+              <li>The exception mapper builds JSON without escaping message values. Quotes, backslashes and control characters in arguments can produce invalid JSON. Use controlled values for the demo and address serialization before using arbitrary user input.</li>
+              <li>The catch-all mapper handles non-QEEX exceptions using the default status and message. It does not assign <code>qeex.default.id</code>, so its current error ID is 0. Review this global error policy before enabling QEEX.</li>
+            </ul>
+            <p>See the <a href="#qeex">QEEX reference</a> for generated classes, annotation attributes and configuration details.</p>
+      </div>
+    </details>
+    <details name="plugin-topic" id="migrate">
+      <summary>Migrate to Quarkus Queryable</summary>
+      <div class="topic-content">
+<p>
               Since version 3.0.17, the experimental V3 migration goal analyzes
               legacy services, actions and Hibernate filters without changing files:
             </p>
@@ -133,50 +880,31 @@
               native PUT validation order, date boundaries, pagination, routes and
               custom filters may differ. Not all V3 post-actions are supported.
               Test against representative data and integrations.
-              See the <a href="https://github.com/n-essio/queryable/blob/main/README.md#migrating-to-the-quarkus-extension">full migration guide</a>
+              See the <a href="https://github.com/n-essio/queryable/blob/main/README.md#migrating-to-the-quarkus-extension" target="_blank" rel="noopener noreferrer">full migration guide</a>
               for details and limitations.
             </p>
-
-            <h2>Plugin documentation</h2>
-            <ul class="extension-links">
-              <li><a href="/docs/getting-started.html">Getting started and QEEX example</a></li>
-              <li><a href="/docs/">Plugin installation, source generation, and annotations</a></li>
-              <li><a href="/llms-plugin.txt">Full plugin reference for AI agents</a></li>
-              <li><a href="https://github.com/n-essio/queryable/blob/main/API.MD">Generated HTTP query parameter rules</a></li>
-            </ul>
-
-            <div class="extension-cta">
-              <div>
-                <h3>Looking for Quarkus Queryable?</h3>
-                <p>
-                  The Quarkiverse extension adds annotation-driven filtering
-                  to Hibernate ORM REST Data with Panache.
-                </p>
-              </div>
-              <a href="/quarkus-extension.html" class="btn btn-rounded button button-dark">
-                Explore the extension
-              </a>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer class="footer">
-        <div class="container">
-          <div class="row">
-            <div class="col-lg-9 sep-right">
-              <p>
-                The Maven plugin is maintained separately from
-                <a href="https://github.com/quarkiverse/quarkus-queryable">Quarkus Queryable</a>.
-              </p>
-            </div>
-          </div>
-        </div>
-        <script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/10.3.1/highlight.min.js"></script>
-        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="/assets/js/hl.js"></script>
-      </footer>
+      </div>
+    </details>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="frame footer-inner">
+    <div>
+      <a class="brand footer-brand" href="index.html"><img src="logo.svg" alt="Queryable"></a>
     </div>
-  </body>
+    <nav aria-label="Footer navigation">
+      <a href="index.html">Home</a>
+      <a href="https://github.com/quarkiverse/quarkus-queryable" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="https://docs.quarkiverse.io/quarkus-queryable/dev/index.html" target="_blank" rel="noopener noreferrer">Official Docs <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <div class="frame footer-credit">
+    <a href="https://quarkus.io/" target="_blank" rel="noopener noreferrer">
+      <img src="quarkus-icon.svg" alt="" width="24" height="24">
+      <span>Powered with love by Quarkus</span>
+    </a>
+    <p>Open source under the <a href="https://github.com/quarkiverse/quarkus-queryable/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+  </div>
+</footer>
+</body>
 </html>

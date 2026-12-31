@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Features · Queryable</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="features.js" defer></script>
+  <script src="navigation.js" defer></script>
+  <link rel="canonical" href="https://queryable.dev/features.html">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script defer src="/assets/js/analytics.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><img src="logo.svg" alt="Queryable"></a>
+  <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-navigation">
+    <span aria-hidden="true"></span>
+  </button>
+  <nav id="main-navigation" aria-label="Main navigation">
+    <a href="features.html" aria-current="page">Features</a>
+    <a href="index.html#playground">Playground</a>
+    <a href="docs.html">Docs</a>
+    <a href="tutorials.html">Tutorials</a>
+    <a href="qeex.html">QEEX</a>
+    <a href="maven-plugin.html">Old Plugin</a>
+    <a href="contacts.html">Contacts</a>
+    <a class="header-github" href="https://github.com/quarkiverse/quarkus-queryable" aria-label="Queryable on GitHub" target="_blank" rel="noopener noreferrer"><img src="github-mark.svg" alt="" width="20" height="20"></a>
+  </nav>
+</header>
+<main class="frame features-page">
+  <h1>Features</h1>
+  <p class="lead">Explore how Quarkus Queryable adds collection filtering and REST extension points to Hibernate ORM REST Data with Panache.</p>
+  <p class="feature-scroll-hint">Scroll to explore the examples <span aria-hidden="true">↓</span></p>
+  <div class="feature-stage">
+  <div class="feature-workspace">
+    <div class="feature-bar"><span>QUARKUS QUERYABLE</span><a href="https://github.com/quarkiverse/quarkus-queryable" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></div>
+    <div class="feature-scroll-progress" aria-hidden="true"></div>
+    <div class="feature-layout">
+      <nav class="feature-tree" aria-label="Feature explorer">
+      <h2>Start here</h2>
+      <button type="button" aria-controls="feature-0" aria-pressed="true"><span aria-hidden="true">›</span> Install the extension</button>
+      <button type="button" aria-controls="feature-1" aria-pressed="false"><span aria-hidden="true">›</span> Declare an endpoint</button>
+      <h2>Query language</h2>
+      <button type="button" aria-controls="feature-2" aria-pressed="false"><span aria-hidden="true">›</span> Filter and sort collections</button>
+      <button type="button" aria-controls="feature-3" aria-pressed="false"><span aria-hidden="true">›</span> Select response fields</button>
+      <button type="button" aria-controls="feature-4" aria-pressed="false"><span aria-hidden="true">›</span> Map Hibernate filters</button>
+      <h2>Extension points</h2>
+      <button type="button" aria-controls="feature-5" aria-pressed="false"><span aria-hidden="true">›</span> Add Criteria predicates</button>
+      <button type="button" aria-controls="feature-6" aria-pressed="false"><span aria-hidden="true">›</span> Customize REST operations</button>
+      <button type="button" aria-controls="feature-7" aria-pressed="false"><span aria-hidden="true">›</span> Validate and audit writes</button>
+      <h2>Runtime</h2>
+      <button type="button" aria-controls="feature-8" aria-pressed="false"><span aria-hidden="true">›</span> Configure security</button>
+      </nav>
+      <div class="feature-output">
+      <div aria-live="polite" class="feature-preview-stack">
+    <article id="feature-0" class="feature-preview">
+      <div class="feature-file">pom.xml</div>
+      <div class="feature-example">
+        <h2>Install the extension</h2>
+        <p>Use Queryable 4.0.8 with Quarkus 4 or the 3.20 release line with Quarkus 3. Choose the JDBC driver and JSON extension that fit your application.</p>
+        <pre tabindex="0"><code>&lt;dependency&gt;
+    &lt;groupId&gt;io.quarkiverse.queryable&lt;/groupId&gt;
+    &lt;artifactId&gt;quarkus-queryable&lt;/artifactId&gt;
+    &lt;version&gt;4.0.8&lt;/version&gt;
+&lt;/dependency&gt;
+
+&lt;dependency&gt;
+    &lt;groupId&gt;io.quarkus&lt;/groupId&gt;
+    &lt;artifactId&gt;quarkus-jdbc-postgresql&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;io.quarkus&lt;/groupId&gt;
+    &lt;artifactId&gt;quarkus-rest-jackson&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+      </div>
+      <div class="feature-related"><a href="docs.html#installation">Read the documentation ↗</a></div>
+    </article>
+    <article id="feature-1" class="feature-preview" hidden>
+      <div class="feature-file">Developer.java</div>
+      <div class="feature-example">
+        <h2>Declare an endpoint</h2>
+        <p>Add @QRs to a Panache entity and annotate the fields you want to filter. Quarkus generates resource bytecode at build time. REST Data Panache handles standard CRUD, count, OpenAPI, and transactions.</p>
+        <pre tabindex="0"><code>@Entity
+@QRs("/api/developers")
+@QOrderBy("surname asc")
+public class Developer extends PanacheEntityBase {
+
+    @UuidGenerator
+    @Id
+    @QList
+    public String uuid;
+
+    @QLike
+    public String name;
+
+    @QLike
+    public String surname;
+
+    @QList
+    public String team_uuid;
+
+    @QLogicalDelete
+    public boolean active = true;
+}</code></pre>
+      </div>
+      <div class="feature-related"><a href="docs.html#installation">Read the documentation ↗</a></div>
+    </article>
+    <article id="feature-2" class="feature-preview" hidden>
+      <div class="feature-file">requests.http</div>
+      <div class="feature-example">
+        <h2>Filter and sort collections</h2>
+        <p>Use equality, ranges, list membership, and OR groups. Class-level @Q can target collection members. Set a default sort with @QOrderBy and override it with orderBy. Date-only bounds for java.util.Date use UTC.</p>
+        <pre tabindex="0"><code>GET /api/developers?like.surname=pi
+GET /api/developers?in.uuid=id1,id2
+GET /api/developers?or.obj.name=Alice&amp;or.obj.name=Bob
+GET /api/developers?orderBy=name%20desc</code></pre>
+      </div>
+      <div class="feature-related"><a href="docs.html#filters">Read the documentation ↗</a></div>
+    </article>
+    <article id="feature-3" class="feature-preview" hidden>
+      <div class="feature-file">projection.http</div>
+      <div class="feature-example">
+        <h2>Select response fields</h2>
+        <p>Use fields to select properties in a collection response. The result remains a list, with filtering and pagination applied as usual.</p>
+        <pre tabindex="0"><code>GET /api/developers?fields=name,surname</code></pre>
+      </div>
+      <div class="feature-related"><a href="docs.html#collection-projections">Read the documentation ↗</a></div>
+    </article>
+    <article id="feature-4" class="feature-preview" hidden>
+      <div class="feature-file">hibernate.http</div>
+      <div class="feature-example">
+        <h2>Map Hibernate filters</h2>
+        <p>Map a request parameter to an existing Hibernate filter with @QFilter, including SQL subqueries. Filters can also be activated by a contributor or resource override. Queryable supports @Subselect entities and parameterless filters.</p>
+        <pre tabindex="0"><code>GET /api/developers?obj.project_uuid=proj-1</code></pre>
+      </div>
+      <div class="feature-related"><a href="docs.html#hibernate-filters">Read the documentation ↗</a></div>
+    </article>
+    <article id="feature-5" class="feature-preview" hidden>
+      <div class="feature-file">DeveloperFilter.java</div>
+      <div class="feature-example">
+        <h2>Add Criteria predicates</h2>
+        <p>Implement QueryableFilter&lt;T&gt; when your filter needs Criteria API predicates. Queryable can infer the entity type from the generic parameter.</p>
+        <pre tabindex="0"><code>@ApplicationScoped
+public class DeveloperFilter implements QueryableFilter&lt;Developer&gt; {
+
+    @Override
+    public void contribute(QueryableFilterContext&lt;Developer&gt; context) {
+        // add Criteria API predicates
+    }
+}</code></pre>
+      </div>
+      <div class="feature-related"><a href="docs.html#custom-filters">Read the documentation ↗</a></div>
+    </article>
+    <article id="feature-6" class="feature-preview" hidden>
+      <div class="feature-file">DeveloperResource.java</div>
+      <div class="feature-example">
+        <h2>Customize REST operations</h2>
+        <p>Use QueryableResource&lt;Entity, ID&gt; to override CRUD or add nested and multipart routes. A resource can call proceed() to run the standard operation with its lifecycle callbacks.</p>
+        <pre tabindex="0"><code>public Response create(Developer developer,
+        QueryableContext&lt;Developer, String&gt; context) {
+    return context.proceed();
+}</code></pre>
+      </div>
+      <div class="feature-related"><a href="docs.html#custom-resources">Read the documentation ↗</a></div>
+    </article>
+    <article id="feature-7" class="feature-preview" hidden>
+      <div class="feature-file">DeveloperListener.java</div>
+      <div class="feature-example">
+        <h2>Validate and audit writes</h2>
+        <p>Validate before a write and perform post-write callbacks after a successful commit. Queryable can infer the entity type from QueryableRsListener&lt;T&gt;.</p>
+        <pre tabindex="0"><code>@PrePersist
+void audit(Developer developer) {
+    developer.creationDate = LocalDateTime.now();
+    developer.creationUser = identity.getPrincipal().getName();
+}
+
+@PostUpdate
+void notify(Developer developer) {
+    // external side effect, executed after commit
+}</code></pre>
+      </div>
+      <div class="feature-related"><a href="docs.html#lifecycle">Read the documentation ↗</a></div>
+    </article>
+    <article id="feature-8" class="feature-preview" hidden>
+      <div class="feature-file">application.properties</div>
+      <div class="feature-example">
+        <h2>Configure security</h2>
+        <p>Use standard Quarkus security configuration to protect generated routes. Concurrent requests use isolated Hibernate sessions, and Quarkus REST can run generated endpoints on virtual threads when enabled.</p>
+        <pre tabindex="0"><code>quarkus.http.auth.permission.developers.paths=/api/developers/*
+quarkus.http.auth.permission.developers.policy=authenticated
+quarkus.http.auth.permission.developers-list.paths=/api/developers
+quarkus.http.auth.permission.developers-list.policy=authenticated</code></pre>
+      </div>
+      <div class="feature-related"><a href="docs.html#security">Read the documentation ↗</a></div>
+    </article>
+      </div>
+      <section class="feature-terminal" aria-label="Example terminal">
+        <h2>Terminal <span>Simulated output</span></h2>
+        <div class="feature-terminal-screen" tabindex="0">
+          <div class="feature-terminal-run">
+            <code class="terminal-command"><span aria-hidden="true">$ </span><span id="terminal-command">./mvnw quarkus:dev</span></code>
+            <pre id="terminal-result">[INFO] Quarkus started on localhost:8080</pre>
+          </div>
+        </div>
+      </section>
+      </div>
+    </div>
+  </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="frame footer-inner">
+    <div>
+      <a class="brand footer-brand" href="index.html"><img src="logo.svg" alt="Queryable"></a>
+    </div>
+    <nav aria-label="Footer navigation">
+      <a href="https://github.com/quarkiverse/quarkus-queryable" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="https://docs.quarkiverse.io/quarkus-queryable/dev/index.html" target="_blank" rel="noopener noreferrer">Official Docs <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <div class="frame footer-credit">
+    <a href="https://quarkus.io/" target="_blank" rel="noopener noreferrer">
+      <img src="quarkus-icon.svg" alt="" width="24" height="24">
+      <span>Powered with love by Quarkus</span>
+    </a>
+    <p>Open source under the <a href="https://github.com/quarkiverse/quarkus-queryable/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

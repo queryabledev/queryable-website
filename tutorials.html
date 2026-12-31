@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorials · Queryable</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="navigation.js" defer></script>
+  <link rel="canonical" href="https://queryable.dev/tutorials.html">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script defer src="/assets/js/analytics.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><img src="logo.svg" alt="Queryable"></a>
+  <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-navigation">
+    <span aria-hidden="true"></span>
+  </button>
+  <nav id="main-navigation" aria-label="Main navigation">
+    <a href="features.html">Features</a>
+    <a href="index.html#playground">Playground</a>
+    <a href="docs.html">Docs</a>
+    <a href="tutorials.html" aria-current="page">Tutorials</a>
+    <a href="qeex.html">QEEX</a>
+    <a href="maven-plugin.html">Old Plugin</a>
+    <a href="contacts.html">Contacts</a>
+    <a class="header-github" href="https://github.com/quarkiverse/quarkus-queryable" aria-label="Queryable on GitHub" target="_blank" rel="noopener noreferrer"><img src="github-mark.svg" alt="" width="20" height="20"></a>
+  </nav>
+</header>
+<main class="frame tutorials">
+  <h1>Tutorials</h1>
+  <p class="lead">Build a filterable API, explore a complete application, or try Queryable in a multimodule project.</p>
+  <ul class="tutorial-list" aria-label="Queryable tutorials">
+    <li>
+      <article class="tutorial-card">
+        <div class="tutorial-heading">
+          <p class="tutorial-topic">Quarkus 4</p>
+          <h2>Build your first filterable REST API</h2>
+        </div>
+        <div class="tutorial-copy">
+          <p>Start with developers, teams, and projects. See how entity annotations turn a collection endpoint into an API you can filter, sort, and page. Then explore custom filters and lifecycle callbacks in the same project.</p>
+          <a class="cta" href="https://github.com/queryabledev/quarkus-queryable-tutorial" aria-label="View on GitHub: Build your first filterable REST API" target="_blank" rel="noopener noreferrer"><span>View on GitHub</span><i aria-hidden="true">↗</i></a>
+        </div>
+      </article>
+    </li>
+    <li>
+      <article class="tutorial-card">
+        <div class="tutorial-heading">
+          <p class="tutorial-topic">Quarkus 4 · Maven multimodule</p>
+          <h2>Split your entities into Maven modules</h2>
+        </div>
+        <div class="tutorial-copy">
+          <p>Put each entity in its own Maven module and assemble the API in a Quarkus application. See where the Jandex indexes belong and how the application picks up entities, filters, and listeners from its dependencies.</p>
+          <a class="cta" href="https://github.com/queryabledev/quarkus-queryable-multimodule-tutorial" aria-label="View on GitHub: Split your entities into Maven modules" target="_blank" rel="noopener noreferrer"><span>View on GitHub</span><i aria-hidden="true">↗</i></a>
+        </div>
+      </article>
+    </li>
+    <li>
+      <article class="tutorial-card">
+        <div class="tutorial-heading">
+          <p class="tutorial-topic">Quarkus 4 · Java lab</p>
+          <h2>Build a restaurant reservation app</h2>
+        </div>
+        <div class="tutorial-copy">
+          <p>Book a table, filter reservations, and use the Queryable Inspector to see which request produced each response. The lab follows a working app and is available in English and Italian.</p>
+          <a class="cta" href="https://github.com/queryabledev/q_restaurant_tutorial#readme" aria-label="View on GitHub: Build a restaurant reservation app" target="_blank" rel="noopener noreferrer"><span>View on GitHub</span><i aria-hidden="true">↗</i></a>
+        </div>
+      </article>
+    </li>
+    <li>
+      <article class="tutorial-card">
+        <div class="tutorial-heading">
+          <p class="tutorial-topic">Quarkus 3</p>
+          <h2>Add Queryable to a Quarkus 3 app</h2>
+        </div>
+        <div class="tutorial-copy">
+          <p>Use the Queryable 3 release line to build a searchable developer directory. Try built-in filters and field projections, then add a custom search across names and surnames.</p>
+          <a class="cta" href="https://github.com/queryabledev/quarkus3-queryable-tutorial" aria-label="View on GitHub: Add Queryable to a Quarkus 3 app" target="_blank" rel="noopener noreferrer"><span>View on GitHub</span><i aria-hidden="true">↗</i></a>
+        </div>
+      </article>
+    </li>
+    <li>
+      <article class="tutorial-card">
+        <div class="tutorial-heading">
+          <p class="tutorial-topic">Maven plugin</p>
+          <h2>Generate REST controllers with Maven</h2>
+        </div>
+        <div class="tutorial-copy">
+          <p>Follow the Italian walkthrough from JPA entities to generated JAX-RS controllers. Inspect the Java sources and Hibernate filters written by the Queryable Maven plugin.</p>
+          <a class="cta" href="https://github.com/queryabledev/queryable-tutorial" aria-label="View on GitHub: Generate REST controllers with Maven" target="_blank" rel="noopener noreferrer"><span>View on GitHub</span><i aria-hidden="true">↗</i></a>
+        </div>
+      </article>
+    </li>
+  </ul>
+</main>
+<footer class="site-footer">
+  <div class="frame footer-inner">
+    <div>
+      <a class="brand footer-brand" href="index.html"><img src="logo.svg" alt="Queryable"></a>
+    </div>
+    <nav aria-label="Footer navigation">
+      <a href="https://github.com/quarkiverse/quarkus-queryable" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="https://docs.quarkiverse.io/quarkus-queryable/dev/index.html" target="_blank" rel="noopener noreferrer">Official Docs <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <div class="frame footer-credit">
+    <a href="https://quarkus.io/" target="_blank" rel="noopener noreferrer">
+      <img src="quarkus-icon.svg" alt="" width="24" height="24">
+      <span>Powered with love by Quarkus</span>
+    </a>
+    <p>Open source under the <a href="https://github.com/quarkiverse/quarkus-queryable/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
